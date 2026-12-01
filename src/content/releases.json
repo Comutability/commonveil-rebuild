@@ -16,7 +16,7 @@
       "version": "0.24.26",
       "date": "2026-11-26",
       "title": "Deleting an account leaves nothing behind about other sites",
-      "commit": null,
+      "commit": "208a3de6a293a8d183e6b6742926a13d79a21df0",
       "notes": [
         "When you delete your account, the records of which other sites you use and which of their rooms you're in are now removed even if a request to one of those sites was still on its way back. Before, an answer arriving at the very moment of deletion could leave one such record behind. It named only the deleted account and routed nothing, but it shouldn't have been there.",
         "If removing these records fails for another reason, the account is still deleted and the server's log says so, now for both passes."
