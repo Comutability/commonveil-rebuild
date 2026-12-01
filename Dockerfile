@@ -21,6 +21,7 @@ FROM ${NODE_IMAGE} AS site
 WORKDIR /build
 # The install policy (.npmrc) comes first, so it applies to the install.
 COPY .npmrc package.json package-lock.json ./
+COPY scripts/patch-picomatch.mjs ./scripts/patch-picomatch.mjs
 # Base44's packages are only for the Base44-hosted build: a self-hosted build removes them, and
 # check-independent.mjs (below) fails the build if anything of theirs is still needed.
 RUN npm ci --no-audit --no-fund && rm -rf node_modules/@base44
