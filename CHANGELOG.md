@@ -5,6 +5,13 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.28](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.28): Security fix for build-time file matching
+
+_2026-12-01_
+
+- Applied the upstream Picomatch security correction to the three locked dependency copies. Build-time path matching now handles line terminators correctly, with checks for normal and hidden paths.
+- The correction is applied and checked during installation and builds. Published dependency versions still carry the advisory until fixed upstream packages are available. The older Dalek dependency remains under mitigation.
+
 ## [0.24.27](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.27): Security updates for connections and cryptographic dependencies
 
 _2026-12-01_
