@@ -5,6 +5,14 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.27](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.27): Security updates for connections and cryptographic dependencies
+
+_2026-12-01_
+
+- Updated the libraries used for WebSocket connections, routing and hosted-site requests to address known security issues, including memory exhaustion and maliciously crafted data.
+- Updated the newer cryptographic dependencies and replaced a withdrawn SHA-2 release. Native x86-64 builds select an unaffected serial backend for the remaining older Dalek dependency, including Docker builds.
+- The older Dalek dependency and the Picomatch advisory remain open. The dependency security audit is still enforced; this change is not a claim that all vulnerabilities are resolved.
+
 ## [0.24.26](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.26): Deleting an account leaves nothing behind about other sites
 
 _2026-11-26_
