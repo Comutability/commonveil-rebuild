@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use std::net::TcpListener;
 use std::path::Path;
 use std::process::{Command, Stdio};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tempfile::tempdir;
 
 const ADMIN: &str = "temporary-operator-test-secret-0123456789";
@@ -36,17 +36,30 @@ fn launch(dir: &Path, port: u16) -> Server {
         .env("PASSWORD_ROUNDS", "1000")
         .env("COMMONVEIL_VERSION", "9.9.9")
         .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    let server = Server(command.spawn().unwrap(), port);
-    for _ in 0..110 {
-        if TcpListener::bind(("127.0.0.1", port)).is_err()
-            && std::net::TcpStream::connect(("127.0.0.1", port)).is_ok()
-        {
-            return server;
+        // Keep startup diagnostics visible in CI, including bind or configuration errors.
+        .stderr(Stdio::inherit());
+    let mut server = Server(command.spawn().expect("start test server"), port);
+    // A loaded CI runner can take longer to initialise an isolated relay.
+    // Still fail on an exited child or a bounded readiness timeout.
+    let deadline = Instant::now() + Duration::from_secs(30);
+    let address = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+    loop {
+        if let Some(status) = server.0.try_wait().expect("check test server process") {
+            panic!("test server on port {port} exited before readiness: {status}");
         }
-        std::thread::sleep(Duration::from_millis(80));
+        match std::net::TcpStream::connect_timeout(&address, Duration::from_millis(200)) {
+            Ok(_) => {
+                if let Some(status) = server.0.try_wait().expect("check test server process") {
+                    panic!("test server on port {port} exited during readiness: {status}");
+                }
+                return server;
+            }
+            Err(error) if Instant::now() >= deadline => {
+                panic!("test server on port {port} not ready after 30 seconds: {error}");
+            }
+            Err(_) => std::thread::sleep(Duration::from_millis(80)),
+        }
     }
-    panic!("server not ready");
 }
 fn client_for(host: &str) -> SocialClient {
     let mut net = MemoryNetwork::new();
