@@ -5,6 +5,13 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.29](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.29): Earlier automated code review
+
+_2026-12-01_
+
+- Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.
+- No changes to application functionality or security checks.
+
 ## [0.24.28](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.28): Security fix for build-time file matching
 
 _2026-12-01_

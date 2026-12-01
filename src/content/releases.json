@@ -2,10 +2,20 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.29",
+      "date": "2026-12-01",
+      "title": "Earlier automated code review",
+      "commit": null,
+      "notes": [
+        "Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.",
+        "No changes to application functionality or security checks."
+      ]
+    },
+    {
       "version": "0.24.28",
       "date": "2026-12-01",
       "title": "Security fix for build-time file matching",
-      "commit": null,
+      "commit": "3082e36e64aa7410d6a40ce5821b556ca43dd711",
       "notes": [
         "Applied the upstream Picomatch security correction to the three locked dependency copies. Build-time path matching now handles line terminators correctly, with checks for normal and hidden paths.",
         "The correction is applied and checked during installation and builds. Published dependency versions still carry the advisory until fixed upstream packages are available. The older Dalek dependency remains under mitigation."
