@@ -2,6 +2,17 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.27",
+      "date": "2026-12-01",
+      "title": "Security updates for connections and cryptographic dependencies",
+      "commit": null,
+      "notes": [
+        "Updated the libraries used for WebSocket connections, routing and hosted-site requests to address known security issues, including memory exhaustion and maliciously crafted data.",
+        "Updated the newer cryptographic dependencies and replaced a withdrawn SHA-2 release. Native x86-64 builds select an unaffected serial backend for the remaining older Dalek dependency, including Docker builds.",
+        "The older Dalek dependency and the Picomatch advisory remain open. The dependency security audit is still enforced; this change is not a claim that all vulnerabilities are resolved."
+      ]
+    },
+    {
       "version": "0.24.26",
       "date": "2026-11-26",
       "title": "Deleting an account leaves nothing behind about other sites",

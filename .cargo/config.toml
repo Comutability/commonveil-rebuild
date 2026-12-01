@@ -1,0 +1,5 @@
+# Temporary mitigation for the remaining curve25519-dalek 4.x advisory, RUSTSEC-2026-0620.
+# Explicitly select the unaffected serial backend for repository x86_64 builds.
+# Environment RUSTFLAGS can override this; verify actual build flags before release.
+[target.'cfg(target_arch = "x86_64")']
+rustflags = ['--cfg', 'curve25519_dalek_backend="serial"']
