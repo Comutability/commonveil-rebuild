@@ -36,6 +36,7 @@ WORKDIR /build/rust
 # Dependencies first (their sources, exactly as locked), so builds that only change Commonveil's
 # own code don't fetch them again. The workspace's other members (the updater and the client
 # core) need their manifests.
+COPY .cargo/config.toml /build/.cargo/config.toml
 COPY rust/Cargo.toml rust/Cargo.lock ./
 COPY rust/commonveil-server/Cargo.toml ./commonveil-server/
 COPY rust/commonveil-updater/Cargo.toml ./commonveil-updater/

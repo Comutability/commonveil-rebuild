@@ -14,6 +14,7 @@ RUN apk add --no-cache musl-dev gcc
 WORKDIR /build/rust
 # Dependencies first (their sources, exactly as locked); the workspace's other members (the
 # server and the client core) need their manifests.
+COPY .cargo/config.toml /build/.cargo/config.toml
 COPY rust/Cargo.toml rust/Cargo.lock ./
 COPY rust/commonveil-server/Cargo.toml ./commonveil-server/
 COPY rust/commonveil-updater/Cargo.toml ./commonveil-updater/
