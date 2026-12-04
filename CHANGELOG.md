@@ -5,6 +5,13 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.31](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.31): Follows Secure Net 0.9.0
+
+_2026-12-04_
+
+- Moved to Secure Net 0.9.0. It adds early, experimental code for signing in to other sites with your Secure Net identity and for sites choosing what they show from each other. Commonveil doesn't use it yet, so nothing changes in how Commonveil works.
+- Existing messages stay readable.
+
 ## [0.24.30](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.30): Secure Net update removes the older Dalek dependency
 
 _2026-12-04_
