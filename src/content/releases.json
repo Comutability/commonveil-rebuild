@@ -2,10 +2,20 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.31",
+      "date": "2026-12-04",
+      "title": "Follows Secure Net 0.9.0",
+      "commit": null,
+      "notes": [
+        "Moved to Secure Net 0.9.0. It adds early, experimental code for signing in to other sites with your Secure Net identity and for sites choosing what they show from each other. Commonveil doesn't use it yet, so nothing changes in how Commonveil works.",
+        "Existing messages stay readable."
+      ]
+    },
+    {
       "version": "0.24.30",
       "date": "2026-12-04",
       "title": "Secure Net update removes the older Dalek dependency",
-      "commit": null,
+      "commit": "e86ca7f909a4d932c48e80cb63593fe33cc66256",
       "notes": [
         "Moved to the latest Secure Net code. Its group-messaging library now uses the newer, fixed Dalek signature library, and so does Commonveil's own server, so the older Dalek version with a known security advisory is no longer built at all.",
         "The temporary build setting that worked around that advisory is removed. Nothing changes in how Commonveil works or what it sends, and existing messages stay readable. This change still needs a person's security review before release."
