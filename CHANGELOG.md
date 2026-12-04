@@ -5,7 +5,7 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
-## [0.24.29](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.29): Secure Net update removes the older Dalek dependency
+## [0.24.30](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.30): Secure Net update removes the older Dalek dependency
 
 _2026-12-04_
 

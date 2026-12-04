@@ -167,7 +167,7 @@ and EXPERIMENTAL_RECIPIENT_CONSENT=false by default. The public hosted
 application only clarifies the protocol readiness status.
 
 
-## Secure Net 0.8.0 at 392ed9b (Commonveil 0.24.29)
+## Secure Net 0.8.0 at 392ed9b (Commonveil 0.24.30)
 
 The pin moves to Secure Net main at 392ed9b42d4313f98ea50eb266eec5c1ff93e218 (its pull requests #29
 and #30). The protocol and its APIs are unchanged. Secure Net #29 moved its OpenMLS basic-credential

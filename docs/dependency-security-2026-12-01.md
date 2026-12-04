@@ -28,7 +28,7 @@ Applies the exact two globstar substitutions from upstream commit https://github
 
 Validation on an isolated archive of main 249096ffd871401d9d9fcd603f94e107c708fa46: clean npm ci, npm run verify (325 pass, 9 WASM-dependent skipped, zero failures), self-hosted build and independence/bundle checks, release metadata check, production npm audit zero reported vulnerabilities. Native Rust and Docker unavailable locally; full GitHub CI and independent review required. 0.24.27 was not tagged when preparing this change; its recorded commit is the prior main snapshot, not proof of a published release. Do not run the bulk tag command or publish either version while security gates are unresolved.
 
-## Dalek 4 removed (proposed 0.24.29)
+## Dalek 4 removed (proposed 0.24.30)
 
 Secure Net main 392ed9b (its pull request #29) vendors OpenMLS's basic credential on ed25519-dalek 3.
 Commonveil patches that crate from the same commit and moves the Rust server to ed25519-dalek 3, so

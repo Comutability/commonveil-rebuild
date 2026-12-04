@@ -2,7 +2,7 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
-      "version": "0.24.29",
+      "version": "0.24.30",
       "date": "2026-12-04",
       "title": "Secure Net update removes the older Dalek dependency",
       "commit": null,
