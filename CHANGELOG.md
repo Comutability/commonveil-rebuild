@@ -5,6 +5,14 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.32](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.32): Documentation brought up to date
+
+_2026-12-04_
+
+- The README now explains how Commonveil and Secure Net fit together: Commonveil runs the identities on its sites, people own them (their keys stay on their devices), and Secure Net carries what they send to other sites, end to end encrypted and quantum-resistant.
+- Every document in the repository is now listed, with what is live and what is still experimental.
+- No change to the app.
+
 ## [0.24.31](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.31): Follows Secure Net 0.9.0
 
 _2026-12-04_

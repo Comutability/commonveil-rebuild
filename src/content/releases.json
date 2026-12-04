@@ -2,10 +2,21 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.32",
+      "date": "2026-12-04",
+      "title": "Documentation brought up to date",
+      "commit": null,
+      "notes": [
+        "The README now explains how Commonveil and Secure Net fit together: Commonveil runs the identities on its sites, people own them (their keys stay on their devices), and Secure Net carries what they send to other sites, end to end encrypted and quantum-resistant.",
+        "Every document in the repository is now listed, with what is live and what is still experimental.",
+        "No change to the app."
+      ]
+    },
+    {
       "version": "0.24.31",
       "date": "2026-12-04",
       "title": "Follows Secure Net 0.9.0",
-      "commit": null,
+      "commit": "f3c2ee6ed2bbf131ea6107d0030b4db35ffbc93a",
       "notes": [
         "Moved to Secure Net 0.9.0. It adds early, experimental code for signing in to other sites with your Secure Net identity and for sites choosing what they show from each other. Commonveil doesn't use it yet, so nothing changes in how Commonveil works.",
         "Existing messages stay readable."
