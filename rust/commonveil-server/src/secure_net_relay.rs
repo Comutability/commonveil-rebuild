@@ -117,7 +117,7 @@ impl Relay {
            CREATE TABLE IF NOT EXISTS identity_logs(
              actor TEXT PRIMARY KEY,
              head TEXT NOT NULL, ops TEXT NOT NULL, receipts TEXT NOT NULL,
-             updated INTEGER NOT NULL
+             noticed TEXT NOT NULL DEFAULT '[]', updated INTEGER NOT NULL
            );
            CREATE TABLE IF NOT EXISTS seen_site_nonces(
              host TEXT NOT NULL, nonce TEXT NOT NULL, seen INTEGER NOT NULL,
@@ -897,23 +897,26 @@ struct StoredLog {
     head: String,
     ops: Vec<Value>,
     receipts: Vec<Value>,
+    /// Main-chain points where this site already receipted a refused operation.
+    noticed: Vec<String>,
 }
 
 impl Relay {
     fn stored_log(&self, actor: &str) -> RelayResult<Option<StoredLog>> {
-        let row: Option<(String, String, String)> = from_db(
+        let row: Option<(String, String, String, String)> = from_db(
             self.db
                 .query_row(
-                    "SELECT head,ops,receipts FROM identity_logs WHERE actor=?1",
+                    "SELECT head,ops,receipts,noticed FROM identity_logs WHERE actor=?1",
                     params![actor],
-                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
                 )
                 .optional(),
         )?;
-        Ok(row.map(|(head, ops, receipts)| StoredLog {
+        Ok(row.map(|(head, ops, receipts, noticed)| StoredLog {
             head,
             ops: serde_json::from_str(&ops).unwrap_or_default(),
             receipts: serde_json::from_str(&receipts).unwrap_or_default(),
+            noticed: serde_json::from_str(&noticed).unwrap_or_default(),
         }))
     }
 
@@ -943,7 +946,8 @@ impl Relay {
         // Append-only, first come first kept, within SNIP-0013's host limits; nothing stored is
         // ever removed. Then check what's stored as any receiver would.
         let held: Vec<Value> = stored.as_ref().map(|s| s.ops.clone()).unwrap_or_default();
-        let (ops, _refused) = ilog::host_append(&held, new_ops, &id).map_err(|_| bad("BAD_LOG"))?;
+        let hosted = ilog::host_append(&held, stored.as_ref().map(|s| s.head.as_str()), new_ops, &id).map_err(|_| bad("BAD_LOG"))?;
+        let ops = hosted.ops.clone();
         let log = ilog::verify_log_for(&ops, Some(&id)).map_err(|_| bad("BAD_LOG"))?;
         // Keep receipts that at least claim to be about this actor; everyone
         // checks them against the sites' own keys, so a forged one counts for nothing.
@@ -953,10 +957,12 @@ impl Relay {
                 receipts.push(r.clone());
             }
         }
+        let mut noticed = stored.as_ref().map(|s| s.noticed.clone()).unwrap_or_default();
+        notice(&hosted, &mut noticed, &mut receipts, key, &self.host, &id, now)?;
         let site_keys = json!({ self.host.clone(): key.public_key });
         let (times, _) = ilog::receipt_times(&receipts, &site_keys, &id);
-        let pinned = stored.as_ref().map(|s| Value::from(s.head.clone())).unwrap_or(Value::Null);
-        let resolved = ilog::resolve(&log, &times, &json!({ "witnesses": [self.host], "pinned": pinned, "expect": id }));
+        // This site follows the head of its main chain (SNIP-0013 "Size").
+        let resolved = ilog::resolve(&log, &times, &json!({ "witnesses": [self.host], "pinned": hosted.head, "expect": id }));
         match resolved["status"].as_str() {
             Some("refused") => return error(409, "LOG_REFUSED"),
             _ if resolved["head"].is_null() => return error(409, "LOG_CONFLICT"),
@@ -985,7 +991,7 @@ impl Relay {
             from_db(tx.execute("DELETE FROM prekeys WHERE actor=?1", params![id]))?;
             from_db(tx.execute("DELETE FROM mail WHERE actor=?1", params![id]))?;
             from_db(tx.execute("DELETE FROM outbox WHERE actor=?1", params![id]))?;
-            save_log(&tx, &id, &head, &ops, &receipts, now)?;
+            save_log(&tx, &id, &head, &ops, &receipts, &noticed, now)?;
             from_db(tx.commit())?;
             return error(409, "IDENTITY_ENDED");
         }
@@ -1039,7 +1045,7 @@ impl Relay {
                 params![id, handle, seq, doc.to_string(), sha256_b64u(random_b64u(32).as_bytes())],
             ))?;
         }
-        save_log(&tx, &id, &head, &ops, &receipts, now)?;
+        save_log(&tx, &id, &head, &ops, &receipts, &noticed, now)?;
         from_db(tx.commit())?;
         Ok((id, handle, resolved))
     }
@@ -1060,13 +1066,16 @@ impl Relay {
         let Some(stored) = self.stored_log(id)? else {
             return error(404, "NOT_FOUND");
         };
-        let (ops, refused) = ilog::host_append(&stored.ops, new_ops, id).map_err(|_| RelayError { status: 400, code: "BAD_LOG" })?;
+        let hosted = ilog::host_append(&stored.ops, Some(&stored.head), new_ops, id).map_err(|_| RelayError { status: 400, code: "BAD_LOG" })?;
+        let (ops, refused) = (hosted.ops.clone(), hosted.refused.clone());
         let added = ops.len() - stored.ops.len();
-        if added == 0 {
+        let mut receipts = stored.receipts.clone();
+        let mut noticed = stored.noticed.clone();
+        notice(&hosted, &mut noticed, &mut receipts, key, &self.host, id, now)?;
+        if added == 0 && noticed.len() == stored.noticed.len() {
             return Ok(json!({"added":0,"refused":refused.len()}));
         }
         let log = ilog::verify_log_for(&ops, Some(id)).map_err(|_| internal())?;
-        let mut receipts = stored.receipts.clone();
         let site_keys = json!({ self.host.clone(): key.public_key });
         let (times, _) = ilog::receipt_times(&receipts, &site_keys, id);
         for op in &ops[stored.ops.len()..] {
@@ -1079,18 +1088,40 @@ impl Relay {
             return error(413, "TOO_MANY_RECEIPTS");
         }
         let (times, _) = ilog::receipt_times(&receipts, &site_keys, id);
-        let resolved = ilog::resolve(&log, &times, &json!({ "witnesses": [self.host], "pinned": stored.head, "expect": id }));
-        let ended = resolved["ended"] == true && resolved["status"] == "ok";
-        let head = if ended { resolved["head"].as_str().unwrap_or(&stored.head).to_string() } else { stored.head.clone() };
+        let resolved = ilog::resolve(&log, &times, &json!({ "witnesses": [self.host], "pinned": hosted.head, "expect": id }));
+        let ended = resolved["ended"] == true;
+        let head = hosted.head;
         let tx = from_db(self.db.transaction_with_behavior(TransactionBehavior::Immediate))?;
         if ended {
             for table in ["DELETE FROM actors WHERE id=?1", "DELETE FROM prekeys WHERE actor=?1", "DELETE FROM mail WHERE actor=?1", "DELETE FROM outbox WHERE actor=?1"] {
                 from_db(tx.execute(table, params![id]))?;
             }
         }
-        save_log(&tx, id, &head, &ops, &receipts, now)?;
+        save_log(&tx, id, &head, &ops, &receipts, &noticed, now)?;
         from_db(tx.commit())?;
         Ok(json!({"added":added,"refused":refused.len(),"status":resolved["status"],"conflicts":resolved["conflicts"],"ended":ended}))
+    }
+
+    /// The operator records the person's decision on a fork: this site follows `head` from now on
+    /// (it must be in the stored log). Their recovery branch then becomes this site's main chain.
+    pub fn choose_head(&mut self, token: &str, admin: &str, body: &Value) -> RelayResult<Value> {
+        self.admin(token, admin)?;
+        let (Some(id), Some(head)) = (body["actor"].as_str(), body["head"].as_str()) else {
+            return error(400, "BAD_REQUEST");
+        };
+        if !strict(body, &["actor", "head"]) {
+            return error(400, "BAD_REQUEST");
+        }
+        let Some(stored) = self.stored_log(id)? else {
+            return error(404, "NOT_FOUND");
+        };
+        let log = ilog::verify_log_for(&stored.ops, Some(id)).map_err(|_| internal())?;
+        if !log.contains(head) {
+            return error(400, "NOT_IN_LOG");
+        }
+        let resolved = ilog::resolve(&log, &std::collections::HashMap::new(), &json!({ "choice": head, "expect": id }));
+        from_db(self.db.execute("UPDATE identity_logs SET head=?2 WHERE actor=?1", params![id, head]))?;
+        Ok(json!({"actor":id,"head":head,"status":resolved["status"],"note":"The holder can now send an actor document for this head."}))
     }
 
     /// The operator approves a version 2 identity for this site and issues
@@ -1149,16 +1180,31 @@ impl Relay {
     }
 }
 
+/// Receipts for operations this site refused (SNIP-0013 "Receipts for refused operations"), one per
+/// main-chain point ever, so a site that followed the owner can still witness a takeover.
+fn notice(hosted: &ilog::Hosted, already: &mut Vec<String>, receipts: &mut Vec<Value>, key: &SigningKey, host: &str, actor: &str, now: i64) -> RelayResult<()> {
+    for n in &hosted.noticed {
+        let (Some(op), Some(prev)) = (n["op"].as_str(), n["prev"].as_str()) else { continue };
+        if already.iter().any(|p| p == prev) {
+            continue;
+        }
+        already.push(prev.to_string());
+        receipts.push(ilog::receipt(key, host, actor, op, now).map_err(|_| internal())?);
+    }
+    Ok(())
+}
+
 fn safe_updated(body: &Value) -> i64 {
     body["updated"].as_i64().unwrap_or(i64::MIN)
 }
 
-fn save_log(tx: &rusqlite::Transaction, id: &str, head: &str, ops: &[Value], receipts: &[Value], now: i64) -> RelayResult<()> {
+#[allow(clippy::too_many_arguments)]
+fn save_log(tx: &rusqlite::Transaction, id: &str, head: &str, ops: &[Value], receipts: &[Value], noticed: &[String], now: i64) -> RelayResult<()> {
     from_db(tx.execute(
-        "INSERT INTO identity_logs(actor,head,ops,receipts,updated) VALUES(?1,?2,?3,?4,?5)
+        "INSERT INTO identity_logs(actor,head,ops,receipts,noticed,updated) VALUES(?1,?2,?3,?4,?5,?6)
          ON CONFLICT(actor) DO UPDATE SET head=excluded.head,ops=excluded.ops,
-         receipts=excluded.receipts,updated=excluded.updated",
-        params![id, head, Value::from(ops.to_vec()).to_string(), Value::from(receipts.to_vec()).to_string(), now],
+         receipts=excluded.receipts,noticed=excluded.noticed,updated=excluded.updated",
+        params![id, head, Value::from(ops.to_vec()).to_string(), Value::from(receipts.to_vec()).to_string(), json!(noticed).to_string(), now],
     ))?;
     Ok(())
 }
@@ -1314,6 +1360,10 @@ pub async fn handle(
                 } else {
                     service.register_actor(&bearer, &app.config.secure_net_relay_admin, &body)
                 }
+            }
+            ("POST", "/cvp/v2/relay/admin/choose") => {
+                let body = parse_json(&raw, 4096)?;
+                service.choose_head(&bearer, &app.config.secure_net_relay_admin, &body)
             }
             ("POST", "/cvp/v2/actor/update") => {
                 let body = parse_json(&raw, MAX_REQUEST)?;

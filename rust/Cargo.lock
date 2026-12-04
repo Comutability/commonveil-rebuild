@@ -2401,7 +2401,7 @@ dependencies = [
 [[package]]
 name = "openmls_basic_credential"
 version = "0.6.0"
-source = "git+https://github.com/Comutability/secure-net?rev=e6f199e49313c84c719a016496964917f6004965#e6f199e49313c84c719a016496964917f6004965"
+source = "git+https://github.com/Comutability/secure-net?rev=f6319a21e5a58ee9e8d728cb1e7928167d1c97c2#f6319a21e5a58ee9e8d728cb1e7928167d1c97c2"
 dependencies = [
  "ed25519-dalek",
  "ml-dsa",
@@ -2453,7 +2453,7 @@ dependencies = [
 [[package]]
 name = "openmls_rust_crypto"
 version = "0.6.0"
-source = "git+https://github.com/Comutability/secure-net?rev=e6f199e49313c84c719a016496964917f6004965#e6f199e49313c84c719a016496964917f6004965"
+source = "git+https://github.com/Comutability/secure-net?rev=f6319a21e5a58ee9e8d728cb1e7928167d1c97c2#f6319a21e5a58ee9e8d728cb1e7928167d1c97c2"
 dependencies = [
  "aes-gcm 0.10.3",
  "chacha20poly1305 0.10.1",
@@ -2518,7 +2518,7 @@ dependencies = [
 [[package]]
 name = "openmls_traits"
 version = "0.6.0"
-source = "git+https://github.com/Comutability/secure-net?rev=e6f199e49313c84c719a016496964917f6004965#e6f199e49313c84c719a016496964917f6004965"
+source = "git+https://github.com/Comutability/secure-net?rev=f6319a21e5a58ee9e8d728cb1e7928167d1c97c2#f6319a21e5a58ee9e8d728cb1e7928167d1c97c2"
 dependencies = [
  "serde",
  "tls_codec 0.5.0",
@@ -3195,7 +3195,7 @@ dependencies = [
 [[package]]
 name = "secure-net-core"
 version = "0.11.0"
-source = "git+https://github.com/Comutability/secure-net?rev=e6f199e49313c84c719a016496964917f6004965#e6f199e49313c84c719a016496964917f6004965"
+source = "git+https://github.com/Comutability/secure-net?rev=f6319a21e5a58ee9e8d728cb1e7928167d1c97c2#f6319a21e5a58ee9e8d728cb1e7928167d1c97c2"
 dependencies = [
  "aes-gcm 0.11.1",
  "base64 0.23.1",

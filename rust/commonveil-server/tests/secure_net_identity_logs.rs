@@ -40,7 +40,8 @@ fn person(hosts: &[&str]) -> Person {
 }
 
 fn resolved(ops: &[&Value]) -> Value {
-    ok(json!({ "op": "identity.resolve", "ops": ops, "receipts": [], "siteKeys": {} }))
+    let actor = ok(json!({ "op": "identity.actorId", "genesis": ops[0] }));
+    ok(json!({ "op": "identity.resolve", "ops": ops, "receipts": [], "siteKeys": {}, "expect": actor }))
 }
 
 /// A device list and actor document signed by `account` for the head of `ops`.
@@ -74,7 +75,7 @@ fn hosts_a_log_receipts_it_and_follows_key_changes_but_never_rollbacks() {
     let log = relay.public_log(&actor, &key).unwrap();
     assert_eq!(log["receipts"].as_array().unwrap().len(), 1);
     assert_eq!(log["receiptKeys"][HOST], key.public_key.as_str());
-    let times = ok(json!({ "op": "identity.resolve", "ops": log["ops"], "receipts": log["receipts"], "siteKeys": log["receiptKeys"] }));
+    let times = ok(json!({ "op": "identity.resolve", "ops": log["ops"], "receipts": log["receipts"], "siteKeys": log["receiptKeys"], "expect": actor }));
     assert_eq!(times["status"], "ok");
     assert_eq!(relay.public_actor(&actor).unwrap(), doc);
     assert_eq!(relay.v2_actor_for_handle(&format!("alex@{HOST}")).unwrap().as_deref(), Some(actor.as_str()));
@@ -89,6 +90,14 @@ fn hosts_a_log_receipts_it_and_follows_key_changes_but_never_rollbacks() {
     assert_eq!(up["log"]["head"], id_of(&op2).as_str());
     assert_eq!(relay.public_log(&actor, &key).unwrap()["receipts"].as_array().unwrap().len(), 2);
 
+    // Someone with the old account key signs a sibling of genesis: this site refuses it (it follows
+    // the owner) but receipts it once, so it can witness the attempt.
+    let thief = ok(json!({ "op": "createAccount" }));
+    let sibling = ok(json!({ "op": "identity.next", "signer": p.account, "prev": p.genesis, "changes": { "account": thief["publicKey"] }, "now": T0 + 2 * H }));
+    assert_eq!(relay.append_log(&actor, &json!({ "ops": [sibling] }), &key, T0 + 2 * H).unwrap()["added"], 0);
+    assert_eq!(relay.public_log(&actor, &key).unwrap()["receipts"].as_array().unwrap().len(), 3);
+    assert_eq!(relay.append_log(&actor, &json!({ "ops": [sibling] }), &key, T0 + 3 * H).unwrap()["added"], 0);
+    assert_eq!(relay.public_log(&actor, &key).unwrap()["receipts"].as_array().unwrap().len(), 3, "once per point");
     // The old document, for the old head, is refused now; so is resending the current one.
     assert_eq!(status(relay.update_actor_v2(&token, &submit(&doc, &[&p.genesis]), &key, T0 + 2 * H)), (400, "BAD_ACTOR"));
     assert_eq!(status(relay.update_actor_v2(&token, &submit(&doc2, &[]), &key, T0 + 2 * H)), (409, "STALE_ACTOR"));
@@ -112,8 +121,8 @@ fn a_fork_with_only_this_sites_receipts_is_not_decided_automatically() {
     // independent witnesses, so this site keeps its pin until a person decides.
     let fresh = ok(json!({ "op": "createAccount" }));
     let recovery = ok(json!({ "op": "identity.next", "signer": p.recovery, "prev": p.genesis, "changes": { "account": fresh["publicKey"] }, "now": T0 + 2 * H }));
-    let owner_doc = document(&fresh, &[&p.genesis, &recovery], T0 + 2 * H);
-    assert_eq!(status(relay.update_actor_v2(&token, &submit(&owner_doc, &[&recovery]), &key, T0 + 2 * H)), (400, "BAD_ACTOR"));
+    let early_doc = document(&fresh, &[&p.genesis, &recovery], T0 + 2 * H);
+    assert_eq!(status(relay.update_actor_v2(&token, &submit(&early_doc, &[&recovery]), &key, T0 + 2 * H)), (400, "BAD_ACTOR"));
     let actor = doc["body"]["id"].as_str().unwrap();
     let log = relay.public_log(actor, &key).unwrap();
     assert_eq!(log["ops"].as_array().unwrap().len(), 2, "a refused update stores nothing");
@@ -132,6 +141,13 @@ fn a_fork_with_only_this_sites_receipts_is_not_decided_automatically() {
     junk["body"]["window"] = json!(99);
     assert_eq!(relay.append_log(actor, &json!({ "ops": [junk] }), &key, T0 + 3 * H).unwrap()["added"], 0);
     assert_eq!(status(relay.append_log("AAAAAAAAAAAAAAAAAAAAAA", &json!({ "ops": [recovery] }), &key, T0)).0, 404);
+    // The person decides for their recovery; the operator records it, and the owner's document
+    // for the recovered head is then accepted with the owner's own new account key.
+    assert_eq!(status(relay.choose_head("nope", ADMIN, &json!({ "actor": actor, "head": id_of(&recovery) }))).0, 401);
+    relay.choose_head(ADMIN, ADMIN, &json!({ "actor": actor, "head": id_of(&recovery) })).unwrap();
+    let owner_doc = document(&fresh, &[&p.genesis, &recovery], T0 + 3 * H);
+    let back = relay.update_actor_v2(&token, &submit(&owner_doc, &[]), &key, T0 + 3 * H).unwrap();
+    assert_eq!(back["log"]["head"], id_of(&recovery).as_str());
 }
 
 #[test]

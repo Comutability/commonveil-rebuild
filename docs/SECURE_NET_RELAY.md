@@ -31,6 +31,7 @@ private. Docker operators can inspect container environment secrets.
 | --- | --- | --- |
 | GET | `/cvp/v2/relay/site` | Read public experimental site key, sealed relay keys and endpoints |
 | POST | `/cvp/v2/relay/admin/actors` | Operator registers signed independent CVP-017 actor documents |
+| POST | `/cvp/v2/relay/admin/choose` | Operator records the person's decision on a fork: the head this site follows |
 | POST | `/cvp/v2/relay/admin/trust` | Operator manually pins another site's Ed25519 and PQ relay keys |
 | GET | `/cvp/v2/actor/{actor}` | Fetch a signed, discoverable actor document |
 | POST | `/cvp/v2/actor/update` | Actor credential sends a newer version 2 document and identity log (SNIP-0013) |
@@ -133,17 +134,21 @@ change. Registration is the same operator call with
   fork needs receipts from three independent sites; one relay only has its
   own, so a contested recovery is **not** accepted here automatically. The
   log keeps both branches and serves them, so other sites can decide.
-  A way for the operator to record the person's decision is not built yet.
-- Storage is append-only, first come first kept, within SNIP-0013's host
-  limits (two children per key at each fork point; past 1,000 operations
-  only recovery-signed children of earlier operations). Nothing stored is
-  ever removed, and a recovery from an earlier point is always kept.
+- Storage follows SNIP-0013's host rules: one main chain (extensions of
+  the head this site follows, first come first kept) plus at most a few
+  recovery branches of up to 32 operations. A recovery from before a
+  takeover always has room. Nothing stored is ever removed.
 - Anyone may post signed operations for an identity hosted here, so an
   owner whose credential or device a thief has can still get a recovery
-  stored and receipted. The followed head only moves with a matching
-  document from the holder or operator, except that a valid end stops
-  relaying. Each post re-checks the stored log, so operators should rate
-  limit this route at their proxy.
+  stored and receipted. Valid extensions of the head move it; a recovery
+  branch is only followed once the operator records the person's decision
+  with `POST /cvp/v2/relay/admin/choose` (`{"actor", "head"}`). The holder
+  then sends an actor document for that head. A valid end stops relaying.
+  Operators should rate limit the public route at their proxy.
+- When the site refuses a valid operation at a point of its main chain
+  (say, a sibling signed with a stolen key), it still signs one receipt
+  for the first such operation at each point, so it can witness the
+  attempt when other sites judge a recovery.
 - A person can move their primary handle to another domain with their own
   credential; only the operator can give them a different name on this site.
 - Ending an identity deletes its credential, prekeys, mail and queued
