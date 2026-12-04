@@ -2,6 +2,17 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.25.1",
+      "date": "2026-12-04",
+      "title": "Secure Net identity log fixes from the seventh review",
+      "commit": null,
+      "notes": [
+        "Moved to the latest Secure Net draft code. Sites now check each source of an identity's history on its own, so one hostile source can't make an identity unreadable.",
+        "The draft also now says how to recover after a stolen key: move the identity to new home sites, and give them your recovery before publishing it anywhere else.",
+        "The Secure Net relay stays experimental and off unless a site's operator turns it on."
+      ]
+    },
+    {
       "version": "0.25.0",
       "date": "2026-12-04",
       "title": "Lasting Secure Net identities on the experimental relay",

@@ -5,6 +5,14 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.25.1](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.25.1): Secure Net identity log fixes from the seventh review
+
+_2026-12-04_
+
+- Moved to the latest Secure Net draft code. Sites now check each source of an identity's history on its own, so one hostile source can't make an identity unreadable.
+- The draft also now says how to recover after a stolen key: move the identity to new home sites, and give them your recovery before publishing it anywhere else.
+- The Secure Net relay stays experimental and off unless a site's operator turns it on.
+
 ## [0.25.0](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.25.0): Lasting Secure Net identities on the experimental relay
 
 _2026-12-04_
