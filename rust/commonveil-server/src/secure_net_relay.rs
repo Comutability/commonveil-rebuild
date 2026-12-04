@@ -940,22 +940,11 @@ impl Relay {
             return error(400, "BAD_REQUEST");
         };
         let stored = self.stored_log(&id)?;
-        // Merge by record id, so a resent operation never counts twice.
-        let mut ops: Vec<Value> = vec![];
-        let mut seen = std::collections::HashSet::new();
-        for op in stored.iter().flat_map(|s| s.ops.iter()).chain(new_ops.iter()) {
-            let rid = record_id(op).map_err(|_| bad("BAD_LOG"))?;
-            if seen.insert(rid) {
-                ops.push(op.clone());
-            }
-        }
-        // Never prune the head this site pinned; store only what survives pruning.
-        let keep: Vec<&str> = stored.iter().map(|s| s.head.as_str()).collect();
-        let log = ilog::verify_log_keeping(&ops, &keep).map_err(|_| bad("BAD_LOG"))?;
-        if log.actor != id {
-            return error(400, "BAD_ACTOR");
-        }
-        let ops = log.ops();
+        // Append-only, first come first kept, within SNIP-0013's host limits; nothing stored is
+        // ever removed. Then check what's stored as any receiver would.
+        let held: Vec<Value> = stored.as_ref().map(|s| s.ops.clone()).unwrap_or_default();
+        let (ops, _refused) = ilog::host_append(&held, new_ops, &id).map_err(|_| bad("BAD_LOG"))?;
+        let log = ilog::verify_log_for(&ops, Some(&id)).map_err(|_| bad("BAD_LOG"))?;
         // Keep receipts that at least claim to be about this actor; everyone
         // checks them against the sites' own keys, so a forged one counts for nothing.
         let mut receipts: Vec<Value> = stored.as_ref().map(|s| s.receipts.clone()).unwrap_or_default();
@@ -1053,6 +1042,55 @@ impl Relay {
         save_log(&tx, &id, &head, &ops, &receipts, now)?;
         from_db(tx.commit())?;
         Ok((id, handle, resolved))
+    }
+
+    /// Anyone may send operations for an identity this site already hosts: they are signed by
+    /// the person's own keys, so they speak for themselves. This is how an owner who has lost
+    /// their site-local credential (or whose device the thief has) gets a recovery stored and
+    /// receipted here. Append-only within SNIP-0013's host limits, at most 50 at a time. The
+    /// head this site follows only moves with a matching document from the holder or operator,
+    /// except that a valid end on that head stops relaying.
+    pub fn append_log(&mut self, id: &str, body: &Value, key: &SigningKey, now: i64) -> RelayResult<Value> {
+        if !valid_actor_id(&json!(id)) {
+            return error(404, "NOT_FOUND");
+        }
+        let Some(new_ops) = body["ops"].as_array().filter(|o| strict(body, &["ops"]) && !o.is_empty() && o.len() <= 50) else {
+            return error(400, "BAD_REQUEST");
+        };
+        let Some(stored) = self.stored_log(id)? else {
+            return error(404, "NOT_FOUND");
+        };
+        let (ops, refused) = ilog::host_append(&stored.ops, new_ops, id).map_err(|_| RelayError { status: 400, code: "BAD_LOG" })?;
+        let added = ops.len() - stored.ops.len();
+        if added == 0 {
+            return Ok(json!({"added":0,"refused":refused.len()}));
+        }
+        let log = ilog::verify_log_for(&ops, Some(id)).map_err(|_| internal())?;
+        let mut receipts = stored.receipts.clone();
+        let site_keys = json!({ self.host.clone(): key.public_key });
+        let (times, _) = ilog::receipt_times(&receipts, &site_keys, id);
+        for op in &ops[stored.ops.len()..] {
+            let rid = record_id(op).map_err(|_| internal())?;
+            if !times.contains_key(&(self.host.clone(), rid.clone())) {
+                receipts.push(ilog::receipt(key, &self.host, id, &rid, now).map_err(|_| internal())?);
+            }
+        }
+        if receipts.len() > MAX_LOG_RECEIPTS {
+            return error(413, "TOO_MANY_RECEIPTS");
+        }
+        let (times, _) = ilog::receipt_times(&receipts, &site_keys, id);
+        let resolved = ilog::resolve(&log, &times, &json!({ "witnesses": [self.host], "pinned": stored.head, "expect": id }));
+        let ended = resolved["ended"] == true && resolved["status"] == "ok";
+        let head = if ended { resolved["head"].as_str().unwrap_or(&stored.head).to_string() } else { stored.head.clone() };
+        let tx = from_db(self.db.transaction_with_behavior(TransactionBehavior::Immediate))?;
+        if ended {
+            for table in ["DELETE FROM actors WHERE id=?1", "DELETE FROM prekeys WHERE actor=?1", "DELETE FROM mail WHERE actor=?1", "DELETE FROM outbox WHERE actor=?1"] {
+                from_db(tx.execute(table, params![id]))?;
+            }
+        }
+        save_log(&tx, id, &head, &ops, &receipts, now)?;
+        from_db(tx.commit())?;
+        Ok(json!({"added":added,"refused":refused.len(),"status":resolved["status"],"conflicts":resolved["conflicts"],"ended":ended}))
     }
 
     /// The operator approves a version 2 identity for this site and issues
@@ -1333,6 +1371,11 @@ pub async fn handle(
                     return error(404, "NOT_FOUND");
                 };
                 service.take_prekey_bundle(actor, device, now)
+            }
+            _ if method == "POST" && path.starts_with("/cvp/v2/actor/") && path.ends_with("/log") => {
+                let id = path.trim_start_matches("/cvp/v2/actor/").trim_end_matches("/log");
+                let body = parse_json(&raw, 512 * 1024)?;
+                service.append_log(id, &body, &receipt_key(&app.store)?, now)
             }
             _ if method == "GET" && path.starts_with("/cvp/v2/actor/") && path.ends_with("/log") => {
                 let id = path.trim_start_matches("/cvp/v2/actor/").trim_end_matches("/log");

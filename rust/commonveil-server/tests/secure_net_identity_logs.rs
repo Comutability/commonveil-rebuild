@@ -114,9 +114,24 @@ fn a_fork_with_only_this_sites_receipts_is_not_decided_automatically() {
     let recovery = ok(json!({ "op": "identity.next", "signer": p.recovery, "prev": p.genesis, "changes": { "account": fresh["publicKey"] }, "now": T0 + 2 * H }));
     let owner_doc = document(&fresh, &[&p.genesis, &recovery], T0 + 2 * H);
     assert_eq!(status(relay.update_actor_v2(&token, &submit(&owner_doc, &[&recovery]), &key, T0 + 2 * H)), (400, "BAD_ACTOR"));
-    let log = relay.public_log(doc["body"]["id"].as_str().unwrap(), &key).unwrap();
+    let actor = doc["body"]["id"].as_str().unwrap();
+    let log = relay.public_log(actor, &key).unwrap();
     assert_eq!(log["ops"].as_array().unwrap().len(), 2, "a refused update stores nothing");
     assert_eq!(log["head"], id_of(&stolen).as_str());
+    // The owner (who may have lost the credential to the thief) sends the signed recovery
+    // without one: it is stored and receipted, so other sites can weigh it, and the conflict shows.
+    let sent = relay.append_log(actor, &json!({ "ops": [recovery] }), &key, T0 + 2 * H).unwrap();
+    assert_eq!(sent["added"], 1);
+    assert_eq!(sent["conflicts"].as_array().unwrap().len(), 1);
+    let log = relay.public_log(actor, &key).unwrap();
+    assert_eq!(log["ops"].as_array().unwrap().len(), 3);
+    assert_eq!(log["receipts"].as_array().unwrap().len(), 3);
+    assert_eq!(log["head"], id_of(&stolen).as_str(), "the followed head moves only with a document");
+    // Unsigned junk is refused and stores nothing.
+    let mut junk = recovery.clone();
+    junk["body"]["window"] = json!(99);
+    assert_eq!(relay.append_log(actor, &json!({ "ops": [junk] }), &key, T0 + 3 * H).unwrap()["added"], 0);
+    assert_eq!(status(relay.append_log("AAAAAAAAAAAAAAAAAAAAAA", &json!({ "ops": [recovery] }), &key, T0)).0, 404);
 }
 
 #[test]

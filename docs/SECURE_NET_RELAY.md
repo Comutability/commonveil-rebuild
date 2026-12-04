@@ -35,6 +35,7 @@ private. Docker operators can inspect container environment secrets.
 | GET | `/cvp/v2/actor/{actor}` | Fetch a signed, discoverable actor document |
 | POST | `/cvp/v2/actor/update` | Actor credential sends a newer version 2 document and identity log (SNIP-0013) |
 | GET | `/cvp/v2/actor/{actor}/log` | Public: a version 2 identity's log, this site's receipts and its receipt key |
+| POST | `/cvp/v2/actor/{actor}/log` | Anyone: up to 50 signed operations for an identity hosted here (stored and receipted, append-only) |
 | POST | `/cvp/v2/prekeys` | Actor credential publishes independently signed public device prekeys |
 | GET | `/cvp/v2/prekeys/{actor}/{device}` | Public, atomically consumes one-time device prekeys |
 | POST | `/cvp/v2/outbox` | Local actor credential submits bounded recipient/envelope entries |
@@ -133,8 +134,16 @@ change. Registration is the same operator call with
   own, so a contested recovery is **not** accepted here automatically. The
   log keeps both branches and serves them, so other sites can decide.
   A way for the operator to record the person's decision is not built yet.
-- The log is pruned as SNIP-0013 describes (at most two children per key
-  per fork point, 1,000 operations), and only the pruned log is stored.
+- Storage is append-only, first come first kept, within SNIP-0013's host
+  limits (two children per key at each fork point; past 1,000 operations
+  only recovery-signed children of earlier operations). Nothing stored is
+  ever removed, and a recovery from an earlier point is always kept.
+- Anyone may post signed operations for an identity hosted here, so an
+  owner whose credential or device a thief has can still get a recovery
+  stored and receipted. The followed head only moves with a matching
+  document from the holder or operator, except that a valid end stops
+  relaying. Each post re-checks the stored log, so operators should rate
+  limit this route at their proxy.
 - A person can move their primary handle to another domain with their own
   credential; only the operator can give them a different name on this site.
 - Ending an identity deletes its credential, prekeys, mail and queued
