@@ -2,10 +2,20 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.30",
+      "date": "2026-12-04",
+      "title": "Secure Net update removes the older Dalek dependency",
+      "commit": null,
+      "notes": [
+        "Moved to the latest Secure Net code. Its group-messaging library now uses the newer, fixed Dalek signature library, and so does Commonveil's own server, so the older Dalek version with a known security advisory is no longer built at all.",
+        "The temporary build setting that worked around that advisory is removed. Nothing changes in how Commonveil works or what it sends, and existing messages stay readable. This change still needs a person's security review before release."
+      ]
+    },
+    {
       "version": "0.24.28",
       "date": "2026-12-01",
       "title": "Security fix for build-time file matching",
-      "commit": null,
+      "commit": "3082e36e64aa7410d6a40ce5821b556ca43dd711",
       "notes": [
         "Applied the upstream Picomatch security correction to the three locked dependency copies. Build-time path matching now handles line terminators correctly, with checks for normal and hidden paths.",
         "The correction is applied and checked during installation and builds. Published dependency versions still carry the advisory until fixed upstream packages are available. The older Dalek dependency remains under mitigation."

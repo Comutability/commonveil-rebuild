@@ -27,3 +27,12 @@ PRs #30 and #32 are included in the merge ancestry. The tested lockfile from #31
 Applies the exact two globstar substitutions from upstream commit https://github.com/micromatch/picomatch/commit/838c9d791cbd0e7c92e858f71ae38f6597416c09 to all three locked copies (2.3.2, 4.0.4, 4.0.7). The patch verifies expected original and patched SHA-256 hashes, rejects unexpected versions/source, and checks both matching paths against line terminators, normal paths, and dotfile semantics. npm postinstall, dev/build scripts and verify integrate the patch; Docker copies the script before npm ci. If another deployment system skips lifecycle scripts and directly invokes Vite, patch application must be separately verified there. The registry versions remain unchanged; scanners may still flag them, and no findings are suppressed. Remove the backport when compatible fixed upstream packages are published. No claim of protection for installations that did not apply the patch.
 
 Validation on an isolated archive of main 249096ffd871401d9d9fcd603f94e107c708fa46: clean npm ci, npm run verify (325 pass, 9 WASM-dependent skipped, zero failures), self-hosted build and independence/bundle checks, release metadata check, production npm audit zero reported vulnerabilities. Native Rust and Docker unavailable locally; full GitHub CI and independent review required. 0.24.27 was not tagged when preparing this change; its recorded commit is the prior main snapshot, not proof of a published release. Do not run the bulk tag command or publish either version while security gates are unresolved.
+
+## Dalek 4 removed (proposed 0.24.30)
+
+Secure Net main 392ed9b (its pull request #29) vendors OpenMLS's basic credential on ed25519-dalek 3.
+Commonveil patches that crate from the same commit and moves the Rust server to ed25519-dalek 3, so
+curve25519-dalek 4.1.3 is no longer used by any build target (`cargo tree -i curve25519-dalek@4.1.3
+--target all` prints nothing) and `cargo deny check advisories` passes without exceptions. The
+temporary serial-backend setting is removed from `.cargo/` and both Dockerfiles. Binaries built
+before this release are not retroactively changed. Needs a person's security review before merge.
