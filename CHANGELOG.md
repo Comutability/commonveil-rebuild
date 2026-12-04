@@ -12,6 +12,7 @@ _2026-12-04_
 - The README now explains how Commonveil and Secure Net fit together: Commonveil runs the identities on its sites, people own them (their keys stay on their devices), and Secure Net carries what they send to other sites, end to end encrypted and quantum-resistant.
 - Every document in the repository is now listed, with what is live and what is still experimental.
 - No change to the app.
+- The Secure Net integration guide now says plainly that sites keep a sealed copy of each account key that they can't open, and that the Secure Net layer carries direct messages within one site only for now.
 
 ## [0.24.31](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.31): Follows Secure Net 0.9.0
 
