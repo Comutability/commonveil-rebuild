@@ -5,6 +5,13 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.29](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.29): Secure Net update removes the older Dalek dependency
+
+_2026-12-04_
+
+- Moved to the latest Secure Net code. Its group-messaging library now uses the newer, fixed Dalek signature library, and so does Commonveil's own server, so the older Dalek version with a known security advisory is no longer built at all.
+- The temporary build setting that worked around that advisory is removed. Nothing changes in how Commonveil works or what it sends, and existing messages stay readable. This change still needs a person's security review before release.
+
 ## [0.24.28](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.28): Security fix for build-time file matching
 
 _2026-12-01_

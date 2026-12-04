@@ -39,7 +39,8 @@ test("Docker identifies application role, pins one Secure Net commit and default
   const compose = source("deploy/docker-compose.yml");
   const workflow = source(".github/workflows/test.yml");
   const revs = [...cargo.matchAll(/rev = "([a-f0-9]{40})"/g)].map((x) => x[1]);
-  assert.equal(revs.length, 3);
+  // secure-net-core plus its three OpenMLS patch copies (traits, rust_crypto, basic_credential), one commit.
+  assert.equal(revs.length, 4);
   assert.equal(new Set(revs).size, 1);
   assert.match(docker, /commonveil-application-not-generic-cvp-relay/);
   assert.match(workflow, /commonveil-application-not-generic-cvp-relay/);
