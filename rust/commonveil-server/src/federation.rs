@@ -2578,6 +2578,19 @@ pub async fn route(app: Arc<App>, req: Request) -> Routed {
         if p == "/.well-known/webfinger" {
             let found = resource.get(..5).filter(|s| s.eq_ignore_ascii_case("acct:")).and_then(|_| resource[5..].split_once('@')).filter(|(name, site)| (3..=20).contains(&name.len()) && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-') && !site.is_empty());
             let profile = found.filter(|(_, site)| fed.enabled && site.to_lowercase() == c.host).and_then(|(name, _)| fed.local_profile(name).ok().flatten());
+            // A Secure Net version 2 identity hosted by the experimental relay (SNIP-0013, operator opt-in).
+            if profile.is_none() && c.experimental_secure_net_relay {
+                let handle = resource.get(5..).unwrap_or_default().to_lowercase();
+                let hosted = crate::secure_net_relay::Relay::open(&c.data_dir, &fed.host)
+                    .ok()
+                    .and_then(|r| r.v2_actor_for_handle(&handle).ok().flatten());
+                if let Some(id) = hosted {
+                    let url = format!("{}/cvp/v2/actor/{id}", c.site_url);
+                    if let Ok(doc) = secure_net_core::social::identity_log::webfinger(&handle, &url, None) {
+                        return reply(200, &doc, &[("Content-Type", "application/jrd+json".into()), any_origin()]);
+                    }
+                }
+            }
             let Some(pr) = profile else { return reply(404, &json!({}), &[]) };
             let username = to_js_string(pr.get("username"));
             return reply(

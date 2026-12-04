@@ -33,6 +33,8 @@ private. Docker operators can inspect container environment secrets.
 | POST | `/cvp/v2/relay/admin/actors` | Operator registers signed independent CVP-017 actor documents |
 | POST | `/cvp/v2/relay/admin/trust` | Operator manually pins another site's Ed25519 and PQ relay keys |
 | GET | `/cvp/v2/actor/{actor}` | Fetch a signed, discoverable actor document |
+| POST | `/cvp/v2/actor/update` | Actor credential sends a newer version 2 document and identity log (SNIP-0013) |
+| GET | `/cvp/v2/actor/{actor}/log` | Public: a version 2 identity's log, this site's receipts and its receipt key |
 | POST | `/cvp/v2/prekeys` | Actor credential publishes independently signed public device prekeys |
 | GET | `/cvp/v2/prekeys/{actor}/{device}` | Public, atomically consumes one-time device prekeys |
 | POST | `/cvp/v2/outbox` | Local actor credential submits bounded recipient/envelope entries |
@@ -112,6 +114,35 @@ in its outbox, accepting a signed remote delivery or flushing the queued
 messages. A suspended or unapproved remote hostname cannot circumvent
 the host's policy by choosing these trial endpoints. The relay remains
 disabled by default and unaudited.
+
+## Lasting identities (draft SNIP-0013)
+
+The relay also hosts version 2 Secure Net identities: a signed log of a
+person's keys, handles and home sites, whose id stays the same when keys
+change. Registration is the same operator call with
+`{"document": <v2 actor document>, "log": {"ops": [...], "receipts": [...]}}`.
+
+- The person holds every key. The site checks the log, never signs for the
+  person, and refuses a log whose `hosts` don't include this site.
+- The site signs a receipt (`actor.receipt`) for each operation it hasn't
+  seen before, with its own hybrid receipt key, created once and kept with
+  the site's other federation keys. `/cvp/v2/relay/site` publishes the
+  public half under `identity_log.receipt_key`.
+- The site pins the log head it accepted. A rollback is refused. A recovery
+  fork needs receipts from three independent sites; one relay only has its
+  own, so a contested recovery is **not** accepted here automatically. The
+  log keeps both branches and serves them, so other sites can decide.
+  A way for the operator to record the person's decision is not built yet.
+- The log is pruned as SNIP-0013 describes (at most two children per key
+  per fork point, 1,000 operations), and only the pruned log is stored.
+- A person can move their primary handle to another domain with their own
+  credential; only the operator can give them a different name on this site.
+- Ending an identity deletes its credential, prekeys, mail and queued
+  outbox items. The log stays public so other sites can see it ended.
+- With the relay on, `/.well-known/webfinger` answers `acct:` handles of
+  discoverable version 2 identities with a link to their actor document.
+- A version 1 actor can't yet move to version 2 here under the same handle;
+  the operator has to remove the version 1 registration first.
 
 ## Deliberate limitations
 

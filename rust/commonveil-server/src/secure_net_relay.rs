@@ -7,7 +7,9 @@ use std::time::Duration;
 
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use secure_net_core::bytes::{random_b64u, sha256_b64u};
+use secure_net_core::signed::{record_id, SigningKey};
 use secure_net_core::social::actor::verify_actor_document;
+use secure_net_core::social::identity_log as ilog;
 use secure_net_core::social::delivery::{envelope_problems, read_delivery_body};
 use secure_net_core::social::vocabulary::is_actor_id;
 use secure_net_core::wire::federation::{self as wire, RequestFields};
@@ -112,6 +114,11 @@ impl Relay {
              attempts INTEGER NOT NULL DEFAULT 0, next_at INTEGER NOT NULL
            );
            CREATE INDEX IF NOT EXISTS outbox_for_site ON outbox(site,next_at);
+           CREATE TABLE IF NOT EXISTS identity_logs(
+             actor TEXT PRIMARY KEY,
+             head TEXT NOT NULL, ops TEXT NOT NULL, receipts TEXT NOT NULL,
+             updated INTEGER NOT NULL
+           );
            CREATE TABLE IF NOT EXISTS seen_site_nonces(
              host TEXT NOT NULL, nonce TEXT NOT NULL, seen INTEGER NOT NULL,
              PRIMARY KEY(host,nonce)
@@ -857,6 +864,267 @@ impl Relay {
     }
 }
 
+// ---- SNIP-0013 identity logs (version 2 actors) ----
+//
+// The person holds every key. This site only hosts a copy of their signed log,
+// adds its own signed receipts ("this site first saw operation X at time T"),
+// and serves both so other sites can check a recovery. It never signs on the
+// person's behalf and cannot change their keys, handles or hosts.
+
+const MAX_LOG_RECEIPTS: usize = 4000;
+const RECEIPT_KEY_SETTING: &str = "secure-net:identity-receipt-key";
+static RECEIPT_KEY_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// This site's key for identity-log receipts (hybrid Ed25519 and ML-DSA-65),
+/// made once and kept with the site's other federation keys.
+pub fn receipt_key(store: &crate::store::Store) -> RelayResult<SigningKey> {
+    let _one_at_a_time = RECEIPT_KEY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(k) = store
+        .get_setting(RECEIPT_KEY_SETTING)
+        .and_then(|v| serde_json::from_value::<SigningKey>(v).ok())
+    {
+        return Ok(k);
+    }
+    let k = SigningKey::generate(true);
+    store.set_setting(
+        RECEIPT_KEY_SETTING,
+        Some(&serde_json::to_value(&k).map_err(|_| internal())?),
+    );
+    Ok(k)
+}
+
+struct StoredLog {
+    head: String,
+    ops: Vec<Value>,
+    receipts: Vec<Value>,
+}
+
+impl Relay {
+    fn stored_log(&self, actor: &str) -> RelayResult<Option<StoredLog>> {
+        let row: Option<(String, String, String)> = from_db(
+            self.db
+                .query_row(
+                    "SELECT head,ops,receipts FROM identity_logs WHERE actor=?1",
+                    params![actor],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                )
+                .optional(),
+        )?;
+        Ok(row.map(|(head, ops, receipts)| StoredLog {
+            head,
+            ops: serde_json::from_str(&ops).unwrap_or_default(),
+            receipts: serde_json::from_str(&receipts).unwrap_or_default(),
+        }))
+    }
+
+    /// Check a version 2 actor document and its log, merge the log with what
+    /// this site already holds, receipt anything new, and store the lot.
+    /// `holder` is the actor id when the person updates their own identity.
+    fn accept_v2(
+        &mut self,
+        body: &Value,
+        key: &SigningKey,
+        now: i64,
+        holder: Option<&str>,
+    ) -> RelayResult<(String, String, Value)> {
+        let bad = |code| RelayError { status: 400, code };
+        if !strict(body, &["document", "log"]) || !strict(&body["log"], &["ops", "receipts"]) {
+            return error(400, "BAD_REQUEST");
+        }
+        let doc = &body["document"];
+        let id = doc["body"]["id"].as_str().filter(|_| valid_actor_id(&doc["body"]["id"])).ok_or(bad("BAD_ACTOR"))?.to_string();
+        if holder.is_some_and(|h| h != id) {
+            return error(403, "FORBIDDEN");
+        }
+        let (Some(new_ops), Some(new_receipts)) = (body["log"]["ops"].as_array(), body["log"]["receipts"].as_array()) else {
+            return error(400, "BAD_REQUEST");
+        };
+        let stored = self.stored_log(&id)?;
+        // Merge by record id, so a resent operation never counts twice.
+        let mut ops: Vec<Value> = vec![];
+        let mut seen = std::collections::HashSet::new();
+        for op in stored.iter().flat_map(|s| s.ops.iter()).chain(new_ops.iter()) {
+            let rid = record_id(op).map_err(|_| bad("BAD_LOG"))?;
+            if seen.insert(rid) {
+                ops.push(op.clone());
+            }
+        }
+        // Never prune the head this site pinned; store only what survives pruning.
+        let keep: Vec<&str> = stored.iter().map(|s| s.head.as_str()).collect();
+        let log = ilog::verify_log_keeping(&ops, &keep).map_err(|_| bad("BAD_LOG"))?;
+        if log.actor != id {
+            return error(400, "BAD_ACTOR");
+        }
+        let ops = log.ops();
+        // Keep receipts that at least claim to be about this actor; everyone
+        // checks them against the sites' own keys, so a forged one counts for nothing.
+        let mut receipts: Vec<Value> = stored.as_ref().map(|s| s.receipts.clone()).unwrap_or_default();
+        for r in new_receipts {
+            if r["kind"] == "actor.receipt" && r["body"]["actor"] == id.as_str() && !receipts.contains(r) {
+                receipts.push(r.clone());
+            }
+        }
+        let site_keys = json!({ self.host.clone(): key.public_key });
+        let (times, _) = ilog::receipt_times(&receipts, &site_keys, &id);
+        let pinned = stored.as_ref().map(|s| Value::from(s.head.clone())).unwrap_or(Value::Null);
+        let resolved = ilog::resolve(&log, &times, &json!({ "witnesses": [self.host], "pinned": pinned, "expect": id }));
+        match resolved["status"].as_str() {
+            Some("refused") => return error(409, "LOG_REFUSED"),
+            _ if resolved["head"].is_null() => return error(409, "LOG_CONFLICT"),
+            _ => {}
+        }
+        let state = &resolved["state"];
+        if !state["hosts"].as_array().is_some_and(|h| h.iter().any(|x| x == self.host.as_str())) {
+            return error(400, "WRONG_SITE");
+        }
+        // Receipt every operation this site hasn't seen before.
+        for op in &ops {
+            let rid = record_id(op).map_err(|_| internal())?;
+            if !times.contains_key(&(self.host.clone(), rid.clone())) {
+                receipts.push(ilog::receipt(key, &self.host, &id, &rid, now).map_err(|_| internal())?);
+            }
+        }
+        if receipts.len() > MAX_LOG_RECEIPTS {
+            return error(413, "TOO_MANY_RECEIPTS");
+        }
+        let head = resolved["head"].as_str().unwrap_or_default().to_string();
+        if resolved["ended"] == true {
+            // The person retired this identity: stop relaying for it, but keep
+            // serving the log so other sites can see that it ended.
+            let tx = from_db(self.db.transaction_with_behavior(TransactionBehavior::Immediate))?;
+            from_db(tx.execute("DELETE FROM actors WHERE id=?1", params![id]))?;
+            from_db(tx.execute("DELETE FROM prekeys WHERE actor=?1", params![id]))?;
+            from_db(tx.execute("DELETE FROM mail WHERE actor=?1", params![id]))?;
+            from_db(tx.execute("DELETE FROM outbox WHERE actor=?1", params![id]))?;
+            save_log(&tx, &id, &head, &ops, &receipts, now)?;
+            from_db(tx.commit())?;
+            return error(409, "IDENTITY_ENDED");
+        }
+        let verified = ilog::verify_actor_document(doc, &resolved).map_err(|_| bad("BAD_ACTOR"))?;
+        let handle = verified["handle"].as_str().ok_or(bad("BAD_ACTOR"))?.to_string();
+        let existing: Option<(String, String, String)> = from_db(
+            self.db
+                .query_row("SELECT id,handle,document FROM actors WHERE id=?1 OR handle=?2 ORDER BY id=?1 DESC LIMIT 1", params![id, handle], |r| {
+                    Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+                })
+                .optional(),
+        )?;
+        if let Some((old_id, old_handle, old_doc)) = &existing {
+            if *old_id != id {
+                return error(409, "HANDLE_TAKEN");
+            }
+            let old: Value = serde_json::from_str(old_doc).unwrap_or_default();
+            let same_head = old["body"]["log"]["head"] == head.as_str();
+            if same_head && safe_updated(&verified) <= safe_updated(&old["body"]) {
+                return error(409, "STALE_ACTOR");
+            }
+            // A person may move their primary handle, but only the operator
+            // hands out names on this site.
+            let here = secure_net_core::social::actor::parse_handle(&handle).map(|v| v.1);
+            if holder.is_some() && *old_handle != handle && here.as_deref() == Some(self.host.as_str()) {
+                return error(403, "HANDLE_NEEDS_OPERATOR");
+            }
+            if self
+                .db
+                .query_row("SELECT 1 FROM actors WHERE handle=?1 AND id<>?2", params![handle, id], |_| Ok(()))
+                .optional()
+                .map_err(|_| internal())?
+                .is_some()
+            {
+                return error(409, "HANDLE_TAKEN");
+            }
+        } else if holder.is_some() {
+            return error(403, "FORBIDDEN");
+        }
+        let seq = resolved["seq"].as_i64().ok_or_else(internal)?;
+        let tx = from_db(self.db.transaction_with_behavior(TransactionBehavior::Immediate))?;
+        if existing.is_some() {
+            from_db(tx.execute(
+                "UPDATE actors SET handle=?2,seq=?3,document=?4 WHERE id=?1",
+                params![id, handle, seq, doc.to_string()],
+            ))?;
+        } else {
+            // A placeholder credential that nobody holds; register_actor_v2 replaces it.
+            from_db(tx.execute(
+                "INSERT INTO actors(id,handle,seq,document,token_hash) VALUES(?1,?2,?3,?4,?5)",
+                params![id, handle, seq, doc.to_string(), sha256_b64u(random_b64u(32).as_bytes())],
+            ))?;
+        }
+        save_log(&tx, &id, &head, &ops, &receipts, now)?;
+        from_db(tx.commit())?;
+        Ok((id, handle, resolved))
+    }
+
+    /// The operator approves a version 2 identity for this site and issues
+    /// a site-local credential, as for version 1.
+    pub fn register_actor_v2(&mut self, token: &str, admin: &str, body: &Value, key: &SigningKey, now: i64) -> RelayResult<Value> {
+        self.admin(token, admin)?;
+        let (id, handle, resolved) = self.accept_v2(body, key, now, None)?;
+        let bearer = random_b64u(32);
+        from_db(self.db.execute(
+            "UPDATE actors SET token_hash=?2 WHERE id=?1",
+            params![id, sha256_b64u(bearer.as_bytes())],
+        ))?;
+        Ok(json!({"actor":id,"handle":handle,"credential":bearer,"log":{"head":resolved["head"],"seq":resolved["seq"],"status":resolved["status"]},
+             "warning":"Store this site-local credential securely. It is shown only once.",
+             "commonveil_account_required":false,"cvp_profile":"experimental"}))
+    }
+
+    /// The person sends a newer document and log (new devices, a key change,
+    /// a recovery, or ending the identity). Signed by their own keys; this
+    /// site only checks and stores.
+    pub fn update_actor_v2(&mut self, token: &str, body: &Value, key: &SigningKey, now: i64) -> RelayResult<Value> {
+        let actor = self.actor_for_token(token)?;
+        let (id, handle, resolved) = self.accept_v2(body, key, now, Some(&actor))?;
+        Ok(json!({"actor":id,"handle":handle,"log":{"head":resolved["head"],"seq":resolved["seq"],"status":resolved["status"],"notes":resolved["notes"]}}))
+    }
+
+    /// The hosted log, its receipts and the keys to check this site's own
+    /// receipts. Served for discoverable identities and for ended ones.
+    pub fn public_log(&self, id: &str, key: &SigningKey) -> RelayResult<Value> {
+        if !valid_actor_id(&json!(id)) {
+            return error(404, "NOT_FOUND");
+        }
+        let Some(log) = self.stored_log(id)? else {
+            return error(404, "NOT_FOUND");
+        };
+        if let Some(doc) = self.actor_document(id)? {
+            if doc["body"]["discoverable"] != true {
+                return error(404, "NOT_FOUND");
+            }
+        }
+        Ok(json!({"actor":id,"head":log.head,"ops":log.ops,"receipts":log.receipts,
+            "receiptKeys":{ self.host.clone(): key.public_key }}))
+    }
+
+    /// The version 2 identity behind a handle on this site, for WebFinger.
+    pub fn v2_actor_for_handle(&self, handle: &str) -> RelayResult<Option<String>> {
+        let found: Option<(String, String)> = from_db(
+            self.db
+                .query_row("SELECT id,document FROM actors WHERE handle=?1", params![handle], |r| Ok((r.get(0)?, r.get(1)?)))
+                .optional(),
+        )?;
+        Ok(found.and_then(|(id, doc)| {
+            let doc: Value = serde_json::from_str(&doc).ok()?;
+            (doc["body"]["v"] == 2 && doc["body"]["discoverable"] == true).then_some(id)
+        }))
+    }
+}
+
+fn safe_updated(body: &Value) -> i64 {
+    body["updated"].as_i64().unwrap_or(i64::MIN)
+}
+
+fn save_log(tx: &rusqlite::Transaction, id: &str, head: &str, ops: &[Value], receipts: &[Value], now: i64) -> RelayResult<()> {
+    from_db(tx.execute(
+        "INSERT INTO identity_logs(actor,head,ops,receipts,updated) VALUES(?1,?2,?3,?4,?5)
+         ON CONFLICT(actor) DO UPDATE SET head=excluded.head,ops=excluded.ops,
+         receipts=excluded.receipts,updated=excluded.updated",
+        params![id, head, Value::from(ops.to_vec()).to_string(), Value::from(receipts.to_vec()).to_string(), now],
+    ))?;
+    Ok(())
+}
+
 /// The public relay trial document is *not* /.well-known/secure-net, which
 /// remains a community SNIP-0008 proposal. Only manually trusted sites can
 /// send transport to this experimental service.
@@ -877,6 +1145,12 @@ pub fn public_trial_site(app: &crate::App) -> RelayResult<Value> {
           "outbox":"/cvp/v2/outbox",
           "deliver":"/cvp/v2/deliver",
           "mailbox":"/cvp/v2/mailbox"
+       },
+       "identity_log":{
+          "snip":"SNIP-0013",
+          "receipt_key":receipt_key(&app.store)?.public_key,
+          "log":"/cvp/v2/actor/{id}/log",
+          "update":"/cvp/v2/actor/update"
        },
        "features_advertised":[],
        "manually_pin_peer_keys":true,
@@ -996,7 +1270,17 @@ pub async fn handle(
             ("GET", "/cvp/v2/relay/site") => public_trial_site(&app),
             ("POST", "/cvp/v2/relay/admin/actors") => {
                 let body = parse_json(&raw, MAX_REQUEST)?;
-                service.register_actor(&bearer, &app.config.secure_net_relay_admin, &body)
+                if body["document"]["body"]["v"] == 2 {
+                    let key = receipt_key(&app.store)?;
+                    service.register_actor_v2(&bearer, &app.config.secure_net_relay_admin, &body, &key, now)
+                } else {
+                    service.register_actor(&bearer, &app.config.secure_net_relay_admin, &body)
+                }
+            }
+            ("POST", "/cvp/v2/actor/update") => {
+                let body = parse_json(&raw, MAX_REQUEST)?;
+                let key = receipt_key(&app.store)?;
+                service.update_actor_v2(&bearer, &body, &key, now)
             }
             ("POST", "/cvp/v2/relay/admin/trust") => {
                 let body = parse_json(&raw, MAX_REQUEST)?;
@@ -1049,6 +1333,10 @@ pub async fn handle(
                     return error(404, "NOT_FOUND");
                 };
                 service.take_prekey_bundle(actor, device, now)
+            }
+            _ if method == "GET" && path.starts_with("/cvp/v2/actor/") && path.ends_with("/log") => {
+                let id = path.trim_start_matches("/cvp/v2/actor/").trim_end_matches("/log");
+                service.public_log(id, &receipt_key(&app.store)?)
             }
             _ if method == "GET" && path.starts_with("/cvp/v2/actor/") => {
                 service.public_actor(path.trim_start_matches("/cvp/v2/actor/"))
