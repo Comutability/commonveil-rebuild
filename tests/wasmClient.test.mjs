@@ -187,3 +187,24 @@ test("the app's moved functions answer from the core, with the JavaScript copy's
     useClientCore(null);
   }
 });
+
+test("step 2: canonical text and signature checks answer from the core", { skip }, async () => {
+  const { useClientCore } = await import("../src/lib/crypto/core.js");
+  const canon = await import("../src/lib/crypto/canonical.js");
+  const prims = await import("../src/lib/crypto/primitives.js");
+  const pair = await generateEcdsa(true);
+  const pub = await exportRaw(pair.publicKey);
+  const text = canonical("commonveil/test/v1", ["hello", "ünïcödé"]);
+  const sig = await signBytes(pair.privateKey, utf8(text));
+  useClientCore(wasm);
+  try {
+    assert.equal(canon.canonical("commonveil/test/v1", ["hello", "ünïcödé"]), text);
+    assert.throws(() => canon.canonical("test/v1", ["two\nlines"]), "the JavaScript copy's error for bad text");
+    assert.equal(await prims.verifyWithRaw(pub, sig, text), true);
+    assert.equal(await prims.verifyWithRaw(pub, sig, `${text}!`), false);
+    assert.equal(await prims.verifyWithRaw("not a key", sig, text), false, "an unreadable key is not valid, as before");
+    assert.equal(await prims.verifyWithRaw(pub, "not a signature", text), false);
+  } finally {
+    useClientCore(null);
+  }
+});

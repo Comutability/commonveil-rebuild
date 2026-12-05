@@ -72,11 +72,14 @@ repository), so it keeps the JavaScript copy until it moves to the Rust server.
 | Step | Moved to the core | Where |
 | --- | --- | --- |
 | 1 | Safety numbers and fingerprints, link codes, server chain steps and generation commitments, owner keys from and to their phrases | `src/lib/crypto/identity.js`, `serverKeys.js`, `owner.js` |
+| 2 | The canonical text signatures cover, and checking P-256 signatures against a raw public key (signing stays in WebCrypto, where device keys can't be read) | `src/lib/crypto/canonical.js`, `primitives.js` |
 
 A moved function asks the core; if the core refuses, the JavaScript copy is asked the same
 question so callers keep the error classes they expect, and if the JavaScript copy answers
 instead, that's reported as a disagreement, never hidden. Code inside the JavaScript copy itself
-still calls its own functions until a later step moves that code too.
+still calls its own functions: `packages/secure-net` must stay a verbatim copy of Secure Net
+(`npm run secure-net:sync` checks it), so moving its envelopes and keyrings means rewriting those
+flows in Commonveil around the core, with device keys kept in WebCrypto. That's the next step.
 
 A browser keeps its device signing and box keys, and its passcode lock's key, as non-extractable
 WebCrypto keys, because WebAssembly memory can't hide a key from page script. So `call` refuses
