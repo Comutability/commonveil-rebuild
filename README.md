@@ -39,6 +39,32 @@ depends on it until a review is published.
   resources, privacy and security pages, and a private security report form. No analytics or
   trackers, and a strict Content Security Policy.
 
+## Commonveil and Secure Net
+
+[Secure Net](https://github.com/Comutability/secure-net) is the open protocol Commonveil is
+moving onto; Commonveil is its first site, not its owner. The split is:
+
+- **Commonveil runs the identities on its sites:** sign-up, usernames, the 16+ rule, moderation,
+  passkeys and recovery.
+- **People own them:** the keys that speak for them are made and kept on their own devices.
+- **Secure Net carries what they send** to people on other Secure Net sites, end to end encrypted
+  and quantum-resistant, through each site's inbox and outbox.
+
+What's live and what isn't:
+
+| | Status |
+| --- | --- |
+| Commonveil's own encrypted messaging, servers and calls | Live on commonveil.online and self-hosted sites |
+| The Commonveil Protocol between self-hosted sites (`commonveil/1`) | Live on self-hosted sites |
+| The Secure Net layer for direct messages | Experimental, opt-in ([`docs/SECURE_NET_LAYER.md`](docs/SECURE_NET_LAYER.md)) |
+| The Secure Net inbox/outbox relay for Secure Net identities | Experimental, off unless the operator turns it on ([`docs/SECURE_NET_RELAY.md`](docs/SECURE_NET_RELAY.md)) |
+| Hosting lasting identities (draft SNIP-0013) on the relay | Open pull request #39, waiting for a person's security review |
+
+None of the Secure Net parts are accepted standards yet. Every `EXPERIMENTAL_*` setting is off by
+default. `packages/secure-net/` is a frozen JavaScript copy of Secure Net 0.5.0 that older code
+still imports. The Rust server uses the current protocol from its repository, pinned by commit in
+`rust/Cargo.toml`.
+
 ## Documents
 
 | Document | What it covers |
@@ -49,11 +75,21 @@ depends on it until a review is published.
 | [`docs/IDENTITY.md`](docs/IDENTITY.md) | Accounts on self-hosted sites: passkeys, the owner key, device checks, recovery. |
 | [`docs/OFFLINE.md`](docs/OFFLINE.md) | Offline mode, holding messages, local sites, and the design for a phone-to-phone mesh. |
 | [`docs/SNIP_FORUM.md`](docs/SNIP_FORUM.md) | The proposals forum in the community server: one thread per Secure Net Improvement Proposal on GitHub. |
+| [`docs/SECURE_NET_INTEGRATION.md`](docs/SECURE_NET_INTEGRATION.md) | How Commonveil uses Secure Net, an independent protocol any application can use. |
 | [`docs/SECURE_NET_LAYER.md`](docs/SECURE_NET_LAYER.md) | The experimental Secure Net layer: what it adds to direct messages, its limits, and what the site stores. |
+| [`docs/SECURE_NET_RELAY.md`](docs/SECURE_NET_RELAY.md) | The experimental Secure Net inbox/outbox relay on self-hosted sites: routes, limits, what it stores. |
+| [`docs/MIGRATION_STAGING.md`](docs/MIGRATION_STAGING.md) | Experimental, private-test-only staging for SNIP-0007 account moves. |
+| [`docs/SITE_POLICY.md`](docs/SITE_POLICY.md) | Site ownership, public rules and moderation between sites. |
+| [`docs/INSTALLING.md`](docs/INSTALLING.md) | Installing Commonveil as an app on phones and computers. |
+| [`docs/NOTIFICATIONS.md`](docs/NOTIFICATIONS.md) | Push notifications that carry nothing worth recording. |
+| [`docs/SEO.md`](docs/SEO.md) | How public pages are found by search engines and preview when shared. |
+| [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md) | The November 2026 outside review: 24 findings, all fixed, with their tests. |
+| [`docs/dependency-security-2026-12-01.md`](docs/dependency-security-2026-12-01.md) | Dependency fixes of 1 December 2026, prepared for human review. |
 | [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | The encryption protocol (version 2), exactly as implemented. |
 | [`docs/SERVERS_AND_VOICE.md`](docs/SERVERS_AND_VOICE.md) | Post-quantum keys, servers and voice calls, and platform notes. |
 | [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) | What is and isn't protected, against whom, and the known limitations. |
 | [`docs/REBUILD_REVIEW.md`](docs/REBUILD_REVIEW.md) | Why the app was rebuilt in October 2026, and the review findings fixed before launch. |
+| [`AGENTS.md`](AGENTS.md) | Rules for anyone (person or AI) changing this repository. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Every release since 0.1.0. |
 
 ## Layout
