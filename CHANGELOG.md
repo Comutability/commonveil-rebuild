@@ -5,6 +5,15 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.33](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.33): Self-hosted sites start using Secure Net's Rust encryption code in the browser
+
+_2026-12-05_
+
+- On self-hosted sites, the app in your browser now gets its safety numbers, device link codes, server key steps, owner-key phrases, the exact text that signatures cover, and its signature checks from Secure Net's Rust code, compiled to WebAssembly, instead of the JavaScript copy. The answers are the same; every change checks that they are. Signing stays in your browser's own protected key store.
+- The Docker image builds that code from the same Secure Net release as its server. If a browser can't load it, the app says so instead of starting without it.
+- Self-hosted sites' security policy now allows the page to compile WebAssembly ('wasm-unsafe-eval'). It doesn't allow JavaScript eval.
+- Nothing changes on commonveil.online yet: it keeps the JavaScript copy until it moves to the Rust server.
+
 ## [0.24.32](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.32): Documentation brought up to date
 
 _2026-12-04_

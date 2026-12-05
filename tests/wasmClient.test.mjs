@@ -142,3 +142,69 @@ test("operations that need raw device or lock keys are refused", { skip }, () =>
   const reply = JSON.parse(wasm.call('{"op":"cv.create\\u0044eviceKeys"}'));
   assert.equal(reply.error?.code, "NOT_IN_BROWSER");
 });
+
+test("the app's moved functions answer from the core, with the JavaScript copy's errors", { skip }, async () => {
+  const { useClientCore, clientCore } = await import("../src/lib/crypto/core.js");
+  const ids = await import("../src/lib/crypto/identity.js");
+  const keys = await import("../src/lib/crypto/serverKeys.js");
+  const owner = await import("../src/lib/crypto/owner.js");
+  const a = { user_id: "a".repeat(24), digest: "digest-of-a" };
+  const b = { user_id: "b".repeat(24), digest: "digest-of-b" };
+  const link = { userId: a.user_id, deviceId: "d".repeat(32), signPub: "c2lnbg==", boxPub: "Ym94", kemPub: "a2Vt", accountDigest: "digest-of-a" };
+  const chainId = `${"s".repeat(24)}.l`;
+  const startedAt = "2026-11-19T12:00:00.000Z";
+  const at = Date.parse(startedAt) + 5 * 3600_000 + 17;
+  const key = bytes(32, 5);
+  const phrase = generateRecoveryPhrase();
+  const answers = () => [
+    ids.safetyFingerprint(a.user_id, a.digest), ids.safetyNumber(a, b), ids.linkCode(link),
+    keys.stepAt(chainId, startedAt, at), keys.generationCommit(chainId, 2, key),
+    owner.privateKeyFromPhrase(phrase), owner.phraseFromPrivateKey(owner.privateKeyFromPhrase(phrase)),
+  ];
+  useClientCore(null);
+  const fromJs = answers();
+  useClientCore(wasm);
+  try {
+    assert.ok(clientCore(), "the core is in use");
+    assert.deepEqual(answers(), fromJs, "the core gives the JavaScript copy's answers");
+    // A generation's start time can have any number of fractional digits.
+    for (const t of ["2026-11-19T12:00:00Z", "2026-11-19T12:00:00.1Z", "2026-11-19T12:00:00.100Z", "2026-11-19T12:00:00.123456Z"]) {
+      useClientCore(null);
+      const plain = keys.stepAt(chainId, t, at);
+      useClientCore(wasm);
+      assert.equal(keys.stepAt(chainId, t, at), plain, t);
+    }
+    // A refusal surfaces as the JavaScript copy's own error class.
+    let jsError;
+    try { owner.privateKeyFromPhrase("not a phrase"); } catch (e) { jsError = e; }
+    useClientCore(null);
+    let plainError;
+    try { owner.privateKeyFromPhrase("not a phrase"); } catch (e) { plainError = e; }
+    assert.ok(plainError, "the JavaScript copy refuses a phrase that isn't one");
+    assert.equal(jsError?.constructor, plainError.constructor);
+    assert.equal(jsError?.message, plainError.message);
+  } finally {
+    useClientCore(null);
+  }
+});
+
+test("step 2: canonical text and signature checks answer from the core", { skip }, async () => {
+  const { useClientCore } = await import("../src/lib/crypto/core.js");
+  const canon = await import("../src/lib/crypto/canonical.js");
+  const prims = await import("../src/lib/crypto/primitives.js");
+  const pair = await generateEcdsa(true);
+  const pub = await exportRaw(pair.publicKey);
+  const text = canonical("voice-hello/v1", ["hello", "ünïcödé"]);
+  const sig = await signBytes(pair.privateKey, utf8(text));
+  useClientCore(wasm);
+  try {
+    assert.equal(canon.canonical("voice-hello/v1", ["hello", "ünïcödé"]), text);
+    assert.throws(() => canon.canonical("test/v1", ["two\nlines"]), "the JavaScript copy's error for bad text");
+    assert.equal(await prims.verifyWithRaw(pub, sig, text), true);
+    assert.equal(await prims.verifyWithRaw(pub, sig, `${text}!`), false);
+    assert.equal(await prims.verifyWithRaw("not a key", sig, text), false, "an unreadable key is not valid, as before");
+    assert.equal(await prims.verifyWithRaw(pub, "not a signature", text), false);
+  } finally {
+    useClientCore(null);
+  }
+});

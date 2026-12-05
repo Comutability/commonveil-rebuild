@@ -16,6 +16,25 @@ ARG RUST_IMAGE=rust:1-alpine
 # The image that runs.
 ARG ALPINE_IMAGE=alpine:3
 
+# ---- Build the client core (Secure Net's Rust code) as WebAssembly for the browser ----
+# The same steps as CI's wasm job (.github/workflows/test.yml), for the web target only.
+FROM ${RUST_IMAGE} AS client
+RUN apk add --no-cache musl-dev gcc && rustup target add wasm32-unknown-unknown
+WORKDIR /build/rust
+COPY rust/Cargo.toml rust/Cargo.lock ./
+COPY rust/commonveil-server/Cargo.toml ./commonveil-server/
+COPY rust/commonveil-updater/Cargo.toml ./commonveil-updater/
+COPY rust/commonveil-client/Cargo.toml ./commonveil-client/
+RUN mkdir -p commonveil-server/src commonveil-updater/src commonveil-client/src \
+ && echo 'fn main() {}' > commonveil-server/src/main.rs && touch commonveil-server/src/lib.rs \
+ && echo 'fn main() {}' > commonveil-updater/src/main.rs && touch commonveil-client/src/lib.rs \
+ && cargo fetch --locked \
+ && version=$(awk '/name = "wasm-bindgen"/{getline; print $3}' Cargo.lock | tr -d '"') \
+ && cargo install --locked wasm-bindgen-cli --version "$version"
+COPY rust/commonveil-client ./commonveil-client
+RUN cargo build --locked --profile wasm --target wasm32-unknown-unknown -p commonveil-client \
+ && wasm-bindgen --target web --out-dir /wasm target/wasm32-unknown-unknown/wasm/commonveil_client.wasm
+
 # ---- Build the site (the browser app), for a self-hosted server ----
 FROM ${NODE_IMAGE} AS site
 WORKDIR /build
@@ -26,8 +45,12 @@ COPY scripts/patch-picomatch.mjs ./scripts/patch-picomatch.mjs
 # check-independent.mjs (below) fails the build if anything of theirs is still needed.
 RUN npm ci --no-audit --no-fund && rm -rf node_modules/@base44
 COPY . .
+# The client core, which this build carries (src/lib/crypto/core.js).
+COPY --from=client /wasm ./wasm-pkg/web
+# A build without the core would ship an app that refuses to start, so fail here instead.
+RUN test -s wasm-pkg/web/commonveil_client.js && test -s wasm-pkg/web/commonveil_client_bg.wasm
 ARG COMMONVEIL_VERSION=""
-ENV VITE_COMMONVEIL_BACKEND=selfhost COMMONVEIL_VERSION=${COMMONVEIL_VERSION}
+ENV VITE_COMMONVEIL_BACKEND=selfhost VITE_CLIENT_CORE=wasm COMMONVEIL_VERSION=${COMMONVEIL_VERSION}
 RUN npx vite build --outDir /build/dist-selfhost && node scripts/check-bundle.mjs /build/dist-selfhost && node scripts/check-independent.mjs /build/dist-selfhost
 
 # ---- Build the server: one static program (musl) ----
