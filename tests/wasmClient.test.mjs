@@ -194,11 +194,11 @@ test("step 2: canonical text and signature checks answer from the core", { skip 
   const prims = await import("../src/lib/crypto/primitives.js");
   const pair = await generateEcdsa(true);
   const pub = await exportRaw(pair.publicKey);
-  const text = canonical("commonveil/test/v1", ["hello", "ünïcödé"]);
+  const text = canonical("voice-hello/v1", ["hello", "ünïcödé"]);
   const sig = await signBytes(pair.privateKey, utf8(text));
   useClientCore(wasm);
   try {
-    assert.equal(canon.canonical("commonveil/test/v1", ["hello", "ünïcödé"]), text);
+    assert.equal(canon.canonical("voice-hello/v1", ["hello", "ünïcödé"]), text);
     assert.throws(() => canon.canonical("test/v1", ["two\nlines"]), "the JavaScript copy's error for bad text");
     assert.equal(await prims.verifyWithRaw(pub, sig, text), true);
     assert.equal(await prims.verifyWithRaw(pub, sig, `${text}!`), false);
