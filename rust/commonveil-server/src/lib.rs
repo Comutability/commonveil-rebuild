@@ -493,6 +493,8 @@ async fn handle(State(app): State<Arc<App>>, req: Request) -> Response<Body> {
             | "/cvp/v2/relay/site"
             | "/cvp/v2/relay/admin/actors"
             | "/cvp/v2/relay/admin/trust"
+            | "/cvp/v2/actor/update"
+            | "/cvp/v2/relay/admin/choose"
     ) || path.starts_with("/cvp/v2/prekeys/")
         || path.starts_with("/cvp/v2/actor/")
     {

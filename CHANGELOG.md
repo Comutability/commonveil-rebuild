@@ -5,6 +5,16 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.25.0](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.25.0): Lasting Secure Net identities on the experimental relay
+
+_2026-12-04_
+
+- Moved to Secure Net 0.11.0, which adds lasting identities (draft SNIP-0013): a signed history of your keys, names and home sites that keeps the same identity when keys change or you move, and lets you recover from a stolen key with a recovery key.
+- The experimental Secure Net relay, which is off unless a site's operator turns it on, can now host these identities. You keep every key. The site only checks your signed history, records when it first saw each change, and shows both to other sites so they can check a recovery. It can't change your keys, names or sites.
+- A recovery that only this site has seen isn't accepted automatically, because one site isn't enough independent evidence. Ending an identity stops the relay carrying messages for it, while still showing other sites that it ended.
+- Nothing changes for Commonveil accounts, sign-in or existing messages. This change needs a person's security review before release.
+- Sites check each source of an identity's history on its own, so one hostile source can't make an identity unreadable. The draft also says how to recover after a stolen key: move the identity to new home sites, and give them your recovery before publishing it anywhere else.
+
 ## [0.24.32](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.32): Documentation brought up to date
 
 _2026-12-04_

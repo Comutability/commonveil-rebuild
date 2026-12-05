@@ -384,7 +384,7 @@ checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 
 [[package]]
 name = "commonveil-client"
-version = "0.24.32"
+version = "0.25.0"
 dependencies = [
  "secure-net-core",
  "serde_json",
@@ -393,7 +393,7 @@ dependencies = [
 
 [[package]]
 name = "commonveil-server"
-version = "0.24.32"
+version = "0.25.0"
 dependencies = [
  "aes-gcm 0.10.3",
  "axum",
@@ -428,7 +428,7 @@ dependencies = [
 
 [[package]]
 name = "commonveil-updater"
-version = "0.24.32"
+version = "0.25.0"
 dependencies = [
  "axum",
  "serde_json",
@@ -2401,7 +2401,7 @@ dependencies = [
 [[package]]
 name = "openmls_basic_credential"
 version = "0.6.0"
-source = "git+https://github.com/Comutability/secure-net?rev=f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2#f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2"
+source = "git+https://github.com/Comutability/secure-net?rev=1acc2b543aa485b7865e560d05c6b8eef7608a25#1acc2b543aa485b7865e560d05c6b8eef7608a25"
 dependencies = [
  "ed25519-dalek",
  "ml-dsa",
@@ -2453,7 +2453,7 @@ dependencies = [
 [[package]]
 name = "openmls_rust_crypto"
 version = "0.6.0"
-source = "git+https://github.com/Comutability/secure-net?rev=f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2#f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2"
+source = "git+https://github.com/Comutability/secure-net?rev=1acc2b543aa485b7865e560d05c6b8eef7608a25#1acc2b543aa485b7865e560d05c6b8eef7608a25"
 dependencies = [
  "aes-gcm 0.10.3",
  "chacha20poly1305 0.10.1",
@@ -2518,7 +2518,7 @@ dependencies = [
 [[package]]
 name = "openmls_traits"
 version = "0.6.0"
-source = "git+https://github.com/Comutability/secure-net?rev=f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2#f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2"
+source = "git+https://github.com/Comutability/secure-net?rev=1acc2b543aa485b7865e560d05c6b8eef7608a25#1acc2b543aa485b7865e560d05c6b8eef7608a25"
 dependencies = [
  "serde",
  "tls_codec 0.5.0",
@@ -3194,8 +3194,8 @@ dependencies = [
 
 [[package]]
 name = "secure-net-core"
-version = "0.9.0"
-source = "git+https://github.com/Comutability/secure-net?rev=f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2#f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2"
+version = "0.11.0"
+source = "git+https://github.com/Comutability/secure-net?rev=1acc2b543aa485b7865e560d05c6b8eef7608a25#1acc2b543aa485b7865e560d05c6b8eef7608a25"
 dependencies = [
  "aes-gcm 0.11.1",
  "base64 0.23.1",
