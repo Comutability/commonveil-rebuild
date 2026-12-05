@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { ApiError, callFn } from "@/lib/api";
 import { useSecure } from "@/lib/secure/SecureContext";
 import { useServers } from "@/lib/secure/ServerContext";
@@ -6,6 +7,7 @@ import { P } from "@/lib/secure/permissions.js";
 import { serverRequest } from "@/lib/secure/serverProtocol.js";
 import { isOffline } from "@/lib/offline/mode.js";
 import { planSnipSync, runSnipSync } from "@/lib/secure/snipForum.js";
+import { closeSnipPanel, observeSnipPanel, readSnipPanel } from "@/lib/secure/snipPanel.js";
 
 const FIRST_MS = 5_000;
 const NEXT_STEP_MS = 75_000;
@@ -21,6 +23,14 @@ const EVERY_MS = 5 * 60_000;
 export default function SnipForumSync() {
   const { userId, device } = useSecure();
   const ctx = useServers();
+  const defaultId = Object.keys(ctx.servers || {}).find((sid) => ctx.servers[sid]?.server?.is_default) || "";
+  const manager = Boolean(defaultId) && ctx.can(defaultId, P.MANAGE_CHANNELS) && ctx.can(defaultId, P.MANAGE_THREADS);
+  if (!manager || !userId || !device) return null;
+  const storageKey = "commonveil:snip-panel:v1:" + JSON.stringify([userId, defaultId]);
+  return <SnipForumSyncPanel key={storageKey} {...{ userId, device, ctx, defaultId, manager, storageKey }} />;
+}
+
+function SnipForumSyncPanel({ userId, device, ctx, defaultId, manager, storageKey }) {
   const latest = useRef(ctx);
   latest.current = ctx;
   const busy = useRef(false);
@@ -36,8 +46,16 @@ export default function SnipForumSync() {
   const [snapshotAt, setSnapshotAt] = useState("");
   const [lastAction, setLastAction] = useState("");
 
-  const defaultId = Object.keys(ctx.servers || {}).find((sid) => ctx.servers[sid]?.server?.is_default) || "";
-  const manager = Boolean(defaultId) && ctx.can(defaultId, P.MANAGE_CHANNELS) && ctx.can(defaultId, P.MANAGE_THREADS);
+  const [panel, setPanel] = useState(() => {
+    try { return readSnipPanel(localStorage.getItem(storageKey)); }
+    catch { return readSnipPanel(null); }
+  });
+
+  useEffect(() => {
+    // This is a display preference only. Storage failure must not affect sync.
+    try { localStorage.setItem(storageKey, JSON.stringify(panel)); }
+    catch { /* Retain the preference in memory when storage is unavailable. */ }
+  }, [panel, storageKey]);
 
   useEffect(() => {
     if (!manager || !userId || !device) return undefined;
@@ -75,6 +93,7 @@ export default function SnipForumSync() {
             if (!report.enabled) {
               throw new Error("Secure Net proposal synchronisation is disabled on this site.");
             }
+            if (!stopped) setPanel((previous) => observeSnipPanel(previous, report));
             backlog = planSnipSync(report, Number.MAX_SAFE_INTEGER).length;
             setPending(backlog);
             return report;
@@ -166,7 +185,8 @@ export default function SnipForumSync() {
     };
   }, [manager, userId, device, defaultId]);
 
-  if (!manager || !userId || !device) return null;
+  // Hide only the panel, never unmount or pause the synchronisation effect.
+  if (panel.closed) return null;
   return <div className="fixed bottom-4 right-4 z-[70] max-w-[min(21rem,calc(100vw-2rem))] rounded-xl border border-border bg-card p-3 text-xs shadow-lg" role="region" aria-label="Secure Net proposal forum synchronisation">
     <div className="flex items-center gap-3">
       <span className="min-w-0 flex-1 font-semibold">
@@ -177,6 +197,11 @@ export default function SnipForumSync() {
         className="rounded-md border border-border px-3 py-2 font-medium hover:bg-muted disabled:opacity-50">
         {working ? "Checking…" : cooldownUntil > Date.now() ? "Retry queued" :
           nextStepAt > Date.now() ? "Next queued" : "Sync now"}
+      </button>
+      <button type="button" aria-label="Close proposal sync panel" title="Close panel (sync continues)"
+        onClick={() => setPanel(closeSnipPanel)}
+        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
     {lastError ? <p role={cooldownUntil ? "status" : "alert"} className="mt-2 text-muted-foreground">{lastError}</p> :

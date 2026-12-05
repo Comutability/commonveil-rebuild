@@ -2,10 +2,20 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.33",
+      "date": "2026-12-05",
+      "title": "Close the proposal sync panel without stopping synchronisation",
+      "commit": null,
+      "notes": [
+        "Community admins can close the Secure Net proposals panel using its X button, even while synchronisation is running. Closing the panel only changes what is shown; it does not skip proposals, stop scheduled checks or cancel queued retries.",
+        "The panel stays closed on the same browser and account, including after a refresh. It opens again when a fresh GitHub snapshot contains a previously unseen SNIP number, not when the same proposals are checked again or their status changes."
+      ]
+    },
+    {
       "version": "0.24.32",
       "date": "2026-12-04",
       "title": "Documentation brought up to date",
-      "commit": null,
+      "commit": "7e3d81416a6f4fc2a0e052196ff4aacb79ed0b39",
       "notes": [
         "The README now explains how Commonveil and Secure Net fit together: Commonveil runs the identities on its sites, people own them (their keys stay on their devices), and Secure Net carries what they send to other sites, end to end encrypted and quantum-resistant.",
         "Every document in the repository is now listed, with what is live and what is still experimental.",

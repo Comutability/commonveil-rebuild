@@ -22,6 +22,8 @@ can't write them. The work is split:
 
 The signed-in administrator also sees a **Sync now** control to reconcile the forum using their own device keys. The admin app checks shortly after it opens and again when its tab regains focus or reconnects. It then checks about every five minutes while visible. Updates need an authorised admin device with the forum's encryption keys; simply checking GitHub on a server cannot create a valid encrypted post.
 
+The **X** closes only the sync panel, including while it is working. The authorised device continues the same checks, posting, closing and retries while unlocked and visible. This browser remembers the closed panel for the account and community server. It reopens when a fresh GitHub snapshot reveals a previously unseen SNIP ID, not for retries or changes to known proposals. Closing does not acknowledge, skip or mark any SNIP as processed.
+
 **A merged PR or SNIP file on main is not a human standards approval.** Closing the forum thread is a local discussion-workflow choice; the normative status remains in the SNIP itself on GitHub.
 
 ## The rules
