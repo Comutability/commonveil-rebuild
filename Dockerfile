@@ -47,6 +47,8 @@ RUN npm ci --no-audit --no-fund && rm -rf node_modules/@base44
 COPY . .
 # The client core, which this build carries (src/lib/crypto/core.js).
 COPY --from=client /wasm ./wasm-pkg/web
+# A build without the core would ship an app that refuses to start, so fail here instead.
+RUN test -s wasm-pkg/web/commonveil_client.js && test -s wasm-pkg/web/commonveil_client_bg.wasm
 ARG COMMONVEIL_VERSION=""
 ENV VITE_COMMONVEIL_BACKEND=selfhost VITE_CLIENT_CORE=wasm COMMONVEIL_VERSION=${COMMONVEIL_VERSION}
 RUN npx vite build --outDir /build/dist-selfhost && node scripts/check-bundle.mjs /build/dist-selfhost && node scripts/check-independent.mjs /build/dist-selfhost

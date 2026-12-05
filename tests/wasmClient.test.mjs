@@ -167,6 +167,13 @@ test("the app's moved functions answer from the core, with the JavaScript copy's
   try {
     assert.ok(clientCore(), "the core is in use");
     assert.deepEqual(answers(), fromJs, "the core gives the JavaScript copy's answers");
+    // A generation's start time can have any number of fractional digits.
+    for (const t of ["2026-11-19T12:00:00Z", "2026-11-19T12:00:00.1Z", "2026-11-19T12:00:00.100Z", "2026-11-19T12:00:00.123456Z"]) {
+      useClientCore(null);
+      const plain = keys.stepAt(chainId, t, at);
+      useClientCore(wasm);
+      assert.equal(keys.stepAt(chainId, t, at), plain, t);
+    }
     // A refusal surfaces as the JavaScript copy's own error class.
     let jsError;
     try { owner.privateKeyFromPhrase("not a phrase"); } catch (e) { jsError = e; }

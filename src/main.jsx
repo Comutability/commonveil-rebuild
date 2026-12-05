@@ -20,6 +20,11 @@ loadClientCore().then(
     const p = document.createElement('p')
     p.setAttribute('role', 'alert')
     p.textContent = "Commonveil couldn't start its encryption code. Reload the page, and if this keeps happening, tell your site's admin."
-    document.getElementById('root').replaceChildren(p)
+    // A way back that doesn't need the app: reloading also lets a waiting update take over.
+    const reload = document.createElement('button')
+    reload.type = 'button'
+    reload.textContent = 'Reload'
+    reload.addEventListener('click', () => window.location.reload())
+    document.getElementById('root').replaceChildren(p, reload)
   },
 )
