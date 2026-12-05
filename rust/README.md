@@ -57,11 +57,26 @@ because, unlike the standard library's sort, it never panics on an inconsistent 
 ## The client core
 
 `commonveil-client` is Secure Net's JSON API as one entry point, `call`, built from the same Secure
-Net commit as the server and compiled to WebAssembly. The browser app still runs the JavaScript
-copy of Secure Net (`packages/secure-net`); it moves onto the client core one step at a time, and
-each step adds its checks to `tests/wasmClient.test.mjs`, which CI's `wasm` job runs against the
-build. So far that test covers the building blocks: canonical text, safety numbers and link codes,
-post-quantum and P-256 sealing, signatures, recovery phrases and server chain keys.
+Net commit as the server and compiled to WebAssembly. The browser app is moving onto it from the
+JavaScript copy of Secure Net (`packages/secure-net`) one step at a time, and each step adds its
+checks to `tests/wasmClient.test.mjs`, which CI's `wasm` job runs against the build. That test
+covers the building blocks: canonical text, safety numbers and link codes, post-quantum and P-256
+sealing, signatures, recovery phrases and server chain keys.
+
+The self-hosted image carries the core: the Dockerfile builds it for the web (`client` stage) and
+the site is built with `VITE_CLIENT_CORE=wasm`. Such a build loads it before the app starts
+(`src/lib/crypto/core.js`) and stops with an error if it can't, rather than running the JavaScript
+copy by mistake. The Base44-hosted site doesn't carry it yet (it would have to be committed to the
+repository), so it keeps the JavaScript copy until it moves to the Rust server.
+
+| Step | Moved to the core | Where |
+| --- | --- | --- |
+| 1 | Safety numbers and fingerprints, link codes, server chain steps and generation commitments, owner keys from and to their phrases | `src/lib/crypto/identity.js`, `serverKeys.js`, `owner.js` |
+
+A moved function asks the core; if the core refuses, the JavaScript copy is asked the same
+question so callers keep the error classes they expect, and if the JavaScript copy answers
+instead, that's reported as a disagreement, never hidden. Code inside the JavaScript copy itself
+still calls its own functions until a later step moves that code too.
 
 A browser keeps its device signing and box keys, and its passcode lock's key, as non-extractable
 WebCrypto keys, because WebAssembly memory can't hide a key from page script. So `call` refuses
