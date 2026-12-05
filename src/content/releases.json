@@ -2,10 +2,20 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.33",
+      "date": "2026-12-05",
+      "title": "A plan for moving commonveil.online onto its own server",
+      "commit": null,
+      "notes": [
+        "Nothing changes for you yet. This release adds a written plan (docs/HOSTING_MOVE.md) for moving commonveil.online off the Base44 platform and onto the same Rust server self-hosted sites run.",
+        "The plan keeps your account, passkeys, messages and servers as they are, because the new server reads the same records. It's a proposal: when and where it happens is still to be decided."
+      ]
+    },
+    {
       "version": "0.24.32",
       "date": "2026-12-04",
       "title": "Documentation brought up to date",
-      "commit": null,
+      "commit": "7e3d81416a6f4fc2a0e052196ff4aacb79ed0b39",
       "notes": [
         "The README now explains how Commonveil and Secure Net fit together: Commonveil runs the identities on its sites, people own them (their keys stay on their devices), and Secure Net carries what they send to other sites, end to end encrypted and quantum-resistant.",
         "Every document in the repository is now listed, with what is live and what is still experimental.",
