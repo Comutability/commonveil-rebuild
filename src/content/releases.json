@@ -15,6 +15,18 @@
       ]
     },
     {
+      "version": "0.24.32",
+      "date": "2026-12-04",
+      "title": "Documentation brought up to date",
+      "commit": "7e3d81416a6f4fc2a0e052196ff4aacb79ed0b39",
+      "notes": [
+        "The README now explains how Commonveil and Secure Net fit together: Commonveil runs the identities on its sites, people own them (their keys stay on their devices), and Secure Net carries what they send to other sites, end to end encrypted and quantum-resistant.",
+        "Every document in the repository is now listed, with what is live and what is still experimental.",
+        "No change to the app.",
+        "The Secure Net integration guide now says plainly that sites keep a sealed copy of each account key that they can't open, and that the Secure Net layer carries direct messages within one site only for now."
+      ]
+    },
+    {
       "version": "0.24.31",
       "date": "2026-12-04",
       "title": "Follows Secure Net 0.9.0",

@@ -15,6 +15,15 @@ _2026-12-04_
 - Nothing changes for Commonveil accounts, sign-in or existing messages. This change needs a person's security review before release.
 - Sites check each source of an identity's history on its own, so one hostile source can't make an identity unreadable. The draft also says how to recover after a stolen key: move the identity to new home sites, and give them your recovery before publishing it anywhere else.
 
+## [0.24.32](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.32): Documentation brought up to date
+
+_2026-12-04_
+
+- The README now explains how Commonveil and Secure Net fit together: Commonveil runs the identities on its sites, people own them (their keys stay on their devices), and Secure Net carries what they send to other sites, end to end encrypted and quantum-resistant.
+- Every document in the repository is now listed, with what is live and what is still experimental.
+- No change to the app.
+- The Secure Net integration guide now says plainly that sites keep a sealed copy of each account key that they can't open, and that the Secure Net layer carries direct messages within one site only for now.
+
 ## [0.24.31](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.31): Follows Secure Net 0.9.0
 
 _2026-12-04_
