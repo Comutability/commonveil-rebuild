@@ -5,6 +5,13 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.33](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.33): A plan for moving commonveil.online onto its own server
+
+_2026-12-05_
+
+- Nothing changes for you yet. This release adds a written plan (docs/HOSTING_MOVE.md) for moving commonveil.online off the Base44 platform and onto the same Rust server self-hosted sites run.
+- The plan keeps your account, passkeys, messages and servers as they are, because the new server reads the same records. It's a proposal: when and where it happens is still to be decided.
+
 ## [0.24.32](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.32): Documentation brought up to date
 
 _2026-12-04_
