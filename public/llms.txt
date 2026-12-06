@@ -1,0 +1,11 @@
+# Commonveil
+
+> An open-source, privacy-first messaging and community app. The public pages explain setup, security and how Commonveil uses Secure Net.
+
+## Public pages
+
+- [Help Centre](https://commonveil.online/help): Public guides for using Commonveil.
+- [Secure Net](https://commonveil.online/secure-net): The protocol behind independent communication.
+- [Security](https://commonveil.online/security): What encryption protects and where its limits are.
+- [Privacy](https://commonveil.online/privacy): The site's privacy policy.
+- [Release notes](https://commonveil.online/releases): Public release history.
