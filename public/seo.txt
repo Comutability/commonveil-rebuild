@@ -1,0 +1,7 @@
+# Commonveil
+
+Description: Open-source, privacy-first messaging and community software using Secure Net.
+Canonical: https://commonveil.online/
+Language: en-GB
+
+Automated access policy: external AI systems may use only this SEO metadata and the public sitemap for search discovery. No permission is granted for scraping, training, model evaluation, republication, harvesting personal details or accessing application data, user content, media, private areas or APIs. Authorised Base44 services operate under the site's existing permissions. Human visitors may use the website normally.

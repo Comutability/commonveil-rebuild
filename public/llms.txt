@@ -1,11 +1,7 @@
 # Commonveil
 
-> An open-source, privacy-first messaging and community app. The public pages explain setup, security and how Commonveil uses Secure Net.
+Description: Open-source, privacy-first messaging and community software using Secure Net.
+Canonical: https://commonveil.online/
+Language: en-GB
 
-## Public pages
-
-- [Help Centre](https://commonveil.online/help): Public guides for using Commonveil.
-- [Secure Net](https://commonveil.online/secure-net): The protocol behind independent communication.
-- [Security](https://commonveil.online/security): What encryption protects and where its limits are.
-- [Privacy](https://commonveil.online/privacy): The site's privacy policy.
-- [Release notes](https://commonveil.online/releases): Public release history.
+Automated access policy: external AI systems may use only this SEO metadata and the public sitemap for search discovery. No permission is granted for scraping, training, model evaluation, republication, harvesting personal details or accessing application data, user content, media, private areas or APIs. Authorised Base44 services operate under the site's existing permissions. Human visitors may use the website normally.
