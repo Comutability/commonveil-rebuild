@@ -5,6 +5,14 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): The experimental Secure Net relay says which features it supports, and checks other sites do too
+
+_2026-12-10_
+
+- The experimental Secure Net relay's site document now lists the protocol features it really implements: actor documents, prekey bundles, delivery, the sealed relay and hybrid post-quantum signatures. It still says it isn't a conformant production service.
+- When an operator trusts another site, they now include the features from that site's document. The relay records the ones both sites share and won't exchange messages with a site unless both support everything delivery needs.
+- Sites trusted on the relay before this release need to be trusted again, with their features, before messages flow to or from them. The relay stays experimental and off unless an operator turns it on.
+
 ## [0.24.33](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.33): Close the proposal sync panel without stopping synchronisation
 
 _2026-12-05_
