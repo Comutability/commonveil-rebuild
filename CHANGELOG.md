@@ -13,6 +13,14 @@ _2026-12-10_
 - It refuses a site that already has accounts. Every count and hash is checked against the export before anything is written, and the records go in as one transaction, so a failed import leaves nothing behind. Records keep their ids and dates; fields the server doesn't know are left out and listed.
 - Nothing changes for anyone using a site today. The export side and the move itself still need decisions first.
 
+## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Earlier automated code review
+
+_2026-12-10_
+
+- Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.
+- No changes to application functionality or security checks.
+- A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run.
+
 ## [0.24.34](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.34): Security update for the JSON library
 
 _2026-12-10_
