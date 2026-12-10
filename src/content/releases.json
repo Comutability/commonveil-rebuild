@@ -2,10 +2,22 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.42",
+      "date": "2026-12-10",
+      "title": "Faster first visits: the app loads only when you open it",
+      "commit": null,
+      "notes": [
+        "The public site no longer downloads the whole app. Opening the home page or Help now downloads about 318 KB (compressed) instead of about 584 KB.",
+        "The app itself (conversations, servers, settings, admin) downloads the first time you open it, as one file, so moving between its screens doesn't wait again. Sign-in pages and invite pages load on their own too.",
+        "If a page that was open across a new release asks for a file that's gone, it reloads once to pick up the new release. If it still can't load, for example because the connection dropped, it says so and offers to try again, instead of a blank screen.",
+        "If you're signed in, the app is fetched in the background once the page is idle, so it opens without a wait later. Offline use is unchanged."
+      ]
+    },
+    {
       "version": "0.24.38",
       "date": "2026-12-10",
       "title": "A plan for moving commonveil.online onto its own server",
-      "commit": null,
+      "commit": "7964ba297a38ae885e6f04f5dfa3962816b854e2",
       "notes": [
         "Nothing changes for you yet. This release adds a written plan (docs/HOSTING_MOVE.md) for moving commonveil.online off the Base44 platform and onto the same Rust server self-hosted sites run.",
         "The new server reads the same records, so accounts, passwords, passkeys, messages and servers carry over. The exception is accounts that still sign in with an email only: before the move, they'll be asked to set a password or add a passkey, and the move waits until every one has.",
