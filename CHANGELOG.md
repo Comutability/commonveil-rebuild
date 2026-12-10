@@ -5,7 +5,7 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
-## [0.24.40](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.40): Earlier automated code review
+## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Earlier automated code review
 
 _2026-12-10_
 

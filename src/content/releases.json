@@ -2,7 +2,7 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
-      "version": "0.24.40",
+      "version": "0.24.35",
       "date": "2026-12-10",
       "title": "Earlier automated code review",
       "commit": null,
