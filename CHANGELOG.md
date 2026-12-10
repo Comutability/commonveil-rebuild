@@ -15,6 +15,13 @@ _2026-12-04_
 - Nothing changes for Commonveil accounts, sign-in or existing messages. This change needs a person's security review before release.
 - Sites check each source of an identity's history on its own, so one hostile source can't make an identity unreadable. The draft also says how to recover after a stolen key: move the identity to new home sites, and give them your recovery before publishing it anywhere else.
 
+## [0.24.33](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.33): Close the proposal sync panel without stopping synchronisation
+
+_2026-12-05_
+
+- Community admins can close the Secure Net proposals panel using its X button, even while synchronisation is running. Closing the panel only changes what is shown; it does not skip proposals, stop scheduled checks or cancel queued retries.
+- The panel stays closed on the same browser and account, including after a refresh. It opens again when a fresh GitHub snapshot contains a previously unseen SNIP number, not when the same proposals are checked again or their status changes.
+
 ## [0.24.32](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.32): Documentation brought up to date
 
 _2026-12-04_

@@ -15,6 +15,16 @@
       ]
     },
     {
+      "version": "0.24.33",
+      "date": "2026-12-05",
+      "title": "Close the proposal sync panel without stopping synchronisation",
+      "commit": "5247f8876b922cb96473523a44541fee80f29fae",
+      "notes": [
+        "Community admins can close the Secure Net proposals panel using its X button, even while synchronisation is running. Closing the panel only changes what is shown; it does not skip proposals, stop scheduled checks or cancel queued retries.",
+        "The panel stays closed on the same browser and account, including after a refresh. It opens again when a fresh GitHub snapshot contains a previously unseen SNIP number, not when the same proposals are checked again or their status changes."
+      ]
+    },
+    {
       "version": "0.24.32",
       "date": "2026-12-04",
       "title": "Documentation brought up to date",
