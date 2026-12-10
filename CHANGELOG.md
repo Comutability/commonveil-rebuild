@@ -15,6 +15,14 @@ _2026-12-04_
 - Nothing changes for Commonveil accounts, sign-in or existing messages. This change needs a person's security review before release.
 - Sites check each source of an identity's history on its own, so one hostile source can't make an identity unreadable. The draft also says how to recover after a stolen key: move the identity to new home sites, and give them your recovery before publishing it anywhere else.
 
+## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Earlier automated code review
+
+_2026-12-10_
+
+- Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.
+- No changes to application functionality or security checks.
+- A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run.
+
 ## [0.24.34](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.34): Security update for the JSON library
 
 _2026-12-10_

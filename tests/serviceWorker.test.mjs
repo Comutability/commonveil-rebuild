@@ -7,7 +7,14 @@ import vm from "node:vm";
 
 const SOURCE = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
 
-function worker({ prefs = {}, windows = [] } = {}) {
+const localTime = (hour, minute = 0) => new Date(2026, 11, 2, hour, minute).getTime();
+
+function worker({ prefs = {}, windows = [], now = localTime(12) } = {}) {
+  // Give the VM a fixed local clock, independent of the CI runner's time of day.
+  class WorkerDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  }
   const handlers = {};
   const shown = [];
   const opened = [];
@@ -31,7 +38,7 @@ function worker({ prefs = {}, windows = [] } = {}) {
     clients: { matchAll: async () => windows, openWindow: async (url) => opened.push(url), claim: async () => {} },
     skipWaiting() {},
   };
-  const context = vm.createContext({ self, indexedDB: fakeIdb, caches: { open: async () => ({ addAll: async () => {}, put: async () => {}, keys: async () => [] }), keys: async () => [], match: async () => new Response("kept") }, navigator: {}, URL, Response, fetch: async () => new Response("") , setTimeout, console });
+  const context = vm.createContext({ self, Date: WorkerDate, indexedDB: fakeIdb, caches: { open: async () => ({ addAll: async () => {}, put: async () => {}, keys: async () => [] }), keys: async () => [], match: async () => new Response("kept") }, navigator: {}, URL, Response, fetch: async () => new Response("") , setTimeout, console });
   vm.runInContext(SOURCE, context);
   const fire = async (type, event) => {
     let work = null;
@@ -62,12 +69,22 @@ test("a notification says only that there's something new", async () => {
 });
 
 test("quiet hours and focus keep notifications silent", async () => {
-  const always = worker({ prefs: { quiet: true, quietFrom: 0, quietTo: 1439 } });
-  await always.fire("push", pushOf({ k: "message", c: "x" }));
-  assert.equal(always.shown[0].silent, true);
-  const focus = worker({ prefs: { focusUntil: Date.now() + 3600_000 } });
-  await focus.fire("push", pushOf({ k: "message", c: "x" }));
-  assert.equal(focus.shown[0].silent, true);
+  const cases = [
+    ["daytime quiet hours", { quiet: true, quietFrom: 0, quietTo: 1439 }, localTime(12), true],
+    ["exclusive quiet-hours end", { quiet: true, quietFrom: 0, quietTo: 1439 }, localTime(23, 59), false],
+    ["overnight start", { quiet: true, quietFrom: 1320, quietTo: 420 }, localTime(22), true],
+    ["overnight midnight", { quiet: true, quietFrom: 1320, quietTo: 420 }, localTime(0), true],
+    ["overnight end", { quiet: true, quietFrom: 1320, quietTo: 420 }, localTime(7), false],
+    ["disabled quiet hours", { quiet: false, quietFrom: 0, quietTo: 1439 }, localTime(12), false],
+    ["empty quiet period", { quiet: true, quietFrom: 720, quietTo: 720 }, localTime(12), false],
+    ["active focus", { focusUntil: localTime(13) }, localTime(12), true],
+    ["expired focus", { focusUntil: localTime(12) }, localTime(12), false],
+  ];
+  for (const [label, prefs, now, expected] of cases) {
+    const w = worker({ prefs, now });
+    await w.fire("push", pushOf({ k: "message", c: "x" }));
+    assert.equal(w.shown[0].silent, expected, label);
+  }
 });
 
 test("tapping a notification opens the app with its code, or focuses an open window", async () => {
