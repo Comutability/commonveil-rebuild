@@ -2,7 +2,7 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
-      "version": "0.24.33",
+      "version": "0.24.34",
       "date": "2026-12-05",
       "title": "Self-hosted sites start using Secure Net's Rust encryption code in the browser",
       "commit": null,
@@ -11,6 +11,16 @@
         "The Docker image builds that code from the same Secure Net release as its server. If a browser can't load it, the app says so instead of starting without it.",
         "Self-hosted sites' security policy now allows the page to compile WebAssembly ('wasm-unsafe-eval'). It doesn't allow JavaScript eval.",
         "Nothing changes on commonveil.online yet: it keeps the JavaScript copy until it moves to the Rust server."
+      ]
+    },
+    {
+      "version": "0.24.33",
+      "date": "2026-12-05",
+      "title": "Close the proposal sync panel without stopping synchronisation",
+      "commit": "5247f8876b922cb96473523a44541fee80f29fae",
+      "notes": [
+        "Community admins can close the Secure Net proposals panel using its X button, even while synchronisation is running. Closing the panel only changes what is shown; it does not skip proposals, stop scheduled checks or cancel queued retries.",
+        "The panel stays closed on the same browser and account, including after a refresh. It opens again when a fresh GitHub snapshot contains a previously unseen SNIP number, not when the same proposals are checked again or their status changes."
       ]
     },
     {

@@ -2,7 +2,7 @@
   "name": "commonveil",
   "private": true,
   "license": "AGPL-3.0-only",
-  "version": "0.24.33",
+  "version": "0.24.34",
   "type": "module",
   "scripts": {
     "dev": "node scripts/patch-picomatch.mjs && vite",
@@ -23,7 +23,7 @@
     "postinstall": "node scripts/patch-picomatch.mjs"
   },
   "dependencies": {
-    "@base44/sdk": "^0.8.64",
+    "@base44/sdk": "^0.8.65",
     "@base44/vite-plugin": "^1.0.56",
     "@hello-pangea/dnd": "^17.0.0",
     "@hookform/resolvers": "^4.1.2",
