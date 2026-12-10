@@ -5,6 +5,13 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.37](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.37): A trial of Leptos for one Settings screen
+
+_2026-12-10_
+
+- The passcode lock from Settings has been rebuilt in Leptos, a Rust interface library, as a trial beside the React version. It isn't part of the app: nothing changes on commonveil.online or in the Docker image.
+- A separate check builds it, measures its size beside the React build, and tests it in a browser for accessibility and for the whole on, change and off flow. docs/LEPTOS_TRIAL.md has the comparison.
+
 ## [0.24.34](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.34): Security update for the JSON library
 
 _2026-12-10_
