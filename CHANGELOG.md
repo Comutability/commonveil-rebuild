@@ -12,6 +12,14 @@ _2026-12-10_
 - The passcode lock from Settings has been rebuilt in Leptos, a Rust interface library, as a trial beside the React version. It isn't part of the app: nothing changes on commonveil.online or in the Docker image.
 - A separate check builds it, measures its size beside the React build, and tests it in a browser for accessibility and for the whole on, change and off flow. docs/LEPTOS_TRIAL.md has the comparison.
 
+## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Earlier automated code review
+
+_2026-12-10_
+
+- Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.
+- No changes to application functionality or security checks.
+- A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run.
+
 ## [0.24.34](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.34): Security update for the JSON library
 
 _2026-12-10_
