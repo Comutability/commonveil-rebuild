@@ -10,6 +10,7 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 _2026-12-05_
 
 - On self-hosted sites, the app in your browser now gets its safety numbers, device link codes, server key steps, owner-key phrases, the exact text that signatures cover, and its signature checks from Secure Net's Rust code, compiled to WebAssembly, instead of the JavaScript copy. The answers are the same; every change checks that they are. Signing stays in your browser's own protected key store.
+- Message encryption and your account's keyring have moved too: sealing and opening messages, making new account keys, checking a keyring, and sealing it for another device or for your recovery phrase. Opening a keyring sent from another device stays in your browser's protected key store, because it needs that device's own key.
 - The Docker image builds that code from the same Secure Net release as its server. If a browser can't load it, the app says so instead of starting without it.
 - Self-hosted sites' security policy now allows the page to compile WebAssembly ('wasm-unsafe-eval'). It doesn't allow JavaScript eval.
 - Nothing changes on commonveil.online yet: it keeps the JavaScript copy until it moves to the Rust server.

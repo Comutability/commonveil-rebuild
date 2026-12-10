@@ -71,3 +71,19 @@ export function viaCore(name, ask, js) {
   }
   return answer;
 }
+
+/**
+ * viaCore for the asynchronous functions (envelopes and keyrings). The core answers at once; the
+ * JavaScript copy returns a promise, so a refusal is checked by awaiting it.
+ */
+export async function viaCoreAsync(name, ask, js) {
+  if (!core) return js();
+  let answer;
+  try {
+    answer = ask(core);
+  } catch (coreError) {
+    await js(); // throws the JavaScript copy's error, as callers expect
+    throw Object.assign(new Error(`The client core and the JavaScript copy disagree about ${name}`), { code: "CORE_DISAGREES", cause: coreError });
+  }
+  return answer;
+}

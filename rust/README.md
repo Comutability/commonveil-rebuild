@@ -61,7 +61,7 @@ Net commit as the server and compiled to WebAssembly. The browser app is moving 
 JavaScript copy of Secure Net (`packages/secure-net`) one step at a time, and each step adds its
 checks to `tests/wasmClient.test.mjs`, which CI's `wasm` job runs against the build. That test
 covers the building blocks: canonical text, safety numbers and link codes, post-quantum and P-256
-sealing, signatures, recovery phrases and server chain keys.
+sealing, signatures, recovery phrases, server chain keys, envelopes and keyrings.
 
 The self-hosted image carries the core: the Dockerfile builds it for the web (`client` stage) and
 the site is built with `VITE_CLIENT_CORE=wasm`. Such a build loads it before the app starts
@@ -73,6 +73,7 @@ repository), so it keeps the JavaScript copy until it moves to the Rust server.
 | --- | --- | --- |
 | 1 | Safety numbers and fingerprints, link codes, server chain steps and generation commitments, owner keys from and to their phrases | `src/lib/crypto/identity.js`, `serverKeys.js`, `owner.js` |
 | 2 | The canonical text signatures cover, and checking P-256 signatures against a raw public key (signing stays in WebCrypto, where device keys can't be read) | `src/lib/crypto/canonical.js`, `primitives.js` |
+| 3 | Message envelopes (sealing and opening), new key versions, keyrings (making, extending, checking, checking each private key matches its public one), and sealing a keyring to another device or to the recovery phrase. Opening a keyring from another device stays in the JavaScript copy: it needs this device's box key, which WebCrypto keeps unreadable | `src/lib/crypto/envelope.js`, `keyring.js` |
 
 A moved function asks the core; if the core refuses, the JavaScript copy is asked the same
 question so callers keep the error classes they expect, and if the JavaScript copy answers

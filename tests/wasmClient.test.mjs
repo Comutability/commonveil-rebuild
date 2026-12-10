@@ -208,3 +208,89 @@ test("step 2: canonical text and signature checks answer from the core", { skip 
     useClientCore(null);
   }
 });
+
+test("step 3: envelopes and keyrings, each reading what the other writes", { skip }, async () => {
+  const { useClientCore } = await import("../src/lib/crypto/core.js");
+  const app = { ...(await import("../src/lib/crypto/envelope.js")), ...(await import("../src/lib/crypto/keyring.js")) };
+  const plainEnv = await import("../packages/secure-net/src/crypto/envelope.js");
+  const plainKr = await import("../packages/secure-net/src/crypto/keyring.js");
+  const rec = await import("../packages/secure-net/src/crypto/recovery.js");
+  const alice = "a".repeat(24);
+  const bob = "b".repeat(24);
+  const scope = { kind: "message", conversation_id: "c".repeat(24), item_id: "i".repeat(24), sender_id: alice, device_id: "d".repeat(32) };
+  const payload = { text: "hello ünïcödé 😀", n: 3, nested: { ok: true } };
+
+  useClientCore(wasm);
+  try {
+    // A key version from the core is one the JavaScript copy accepts and finds consistent, and back.
+    const fromCore = await app.createKeyVersion(1);
+    const fromJs = await plainKr.createKeyVersion(1);
+    for (const v of [fromCore, fromJs]) {
+      const ring = plainKr.newKeyring(alice, v);
+      await plainKr.assertKeyringConsistent(ring);
+      assert.equal(app.validateKeyring(ring, alice), ring, "the same object comes back");
+      await app.assertKeyringConsistent(ring);
+    }
+    const aliceRing = app.newKeyring(alice, fromCore);
+    const bobRing = plainKr.newKeyring(bob, fromJs);
+    const aliceV2 = await app.createKeyVersion(2);
+    const aliceRing2 = app.withVersion(aliceRing, aliceV2);
+    assert.equal(plainKr.latestKey(aliceRing2).version, 2);
+    // Refusals keep the JavaScript copy's errors.
+    await assert.rejects(app.createKeyVersion(0), /Invalid key version/);
+    assert.throws(() => app.withVersion(aliceRing, fromJs), /increase by exactly one/);
+    assert.throws(() => app.validateKeyring(aliceRing, bob), /different account/);
+    const mismatched = { ...aliceRing, versions: [{ ...fromCore, ecdh_pub: fromJs.ecdh_pub }] };
+    await assert.rejects(app.assertKeyringConsistent(mismatched), /mismatched/);
+
+    // Envelopes: post-quantum for Alice, classical for a recipient without a post-quantum key.
+    const classical = { ...fromJs };
+    delete classical.kem_priv;
+    delete classical.kem_pub;
+    const bobClassical = plainKr.newKeyring(bob, classical);
+    const recipientsFor = (bRing) => [
+      { user_id: alice, key_version: 2, ecdh_pub: aliceV2.ecdh_pub, kem_pub: aliceV2.kem_pub },
+      { user_id: bob, key_version: 1, ecdh_pub: plainKr.latestKey(bRing).ecdh_pub, kem_pub: plainKr.latestKey(bRing).kem_pub },
+    ];
+    for (const bRing of [bobRing, bobClassical]) {
+      const byCore = await app.encryptEnvelope({ scope, recipients: recipientsFor(bRing), payload });
+      const byJs = await plainEnv.encryptEnvelope({ scope, recipients: recipientsFor(bRing), payload });
+      for (const env of [byCore, byJs]) {
+        assert.deepEqual(await plainEnv.decryptEnvelope({ scope, envelope: env, userId: alice, keyring: aliceRing2 }), payload);
+        assert.deepEqual(await app.decryptEnvelope({ scope, envelope: env, userId: bob, keyring: bRing }), payload);
+        assert.deepEqual(await app.decryptEnvelope({ scope, envelope: JSON.stringify(env), userId: alice, keyring: aliceRing2 }), payload, "as text too");
+      }
+      // Moved to another message, it fails, with the JavaScript copy's error class and code.
+      const elsewhere = { ...scope, item_id: "j".repeat(24) };
+      await assert.rejects(app.decryptEnvelope({ scope: elsewhere, envelope: byCore, userId: bob, keyring: bRing }), (e) => e instanceof plainEnv.EnvelopeError && e.code === "UNWRAP_FAILED");
+      await assert.rejects(app.decryptEnvelope({ scope, envelope: byCore, userId: "e".repeat(24), keyring: bRing }), (e) => e instanceof plainEnv.EnvelopeError && e.code === "NOT_ADDRESSED");
+      const badKc = { ...byCore, kc: byJs.kc };
+      await assert.rejects(app.decryptEnvelope({ scope, envelope: badKc, userId: bob, keyring: bRing }), (e) => e instanceof plainEnv.EnvelopeError && e.code === "KEY_COMMITMENT_FAILED");
+    }
+    await assert.rejects(app.encryptEnvelope({ scope: { ...scope, kind: "nope" }, recipients: recipientsFor(bobRing), payload }), (e) => e instanceof plainEnv.EnvelopeError && e.code === "BAD_SCOPE");
+    await assert.rejects(app.encryptEnvelope({ scope, recipients: [], payload }), (e) => e instanceof plainEnv.EnvelopeError && e.code === "BAD_RECIPIENTS");
+
+    // Sealing a keyring to another device: the JavaScript copy opens what the core seals.
+    const box = await generateEcdh(true);
+    const device = { device_id: "f".repeat(32), box_pub: await exportRaw(box.publicKey) };
+    const kem = kemKeygen();
+    for (const kemPub of [null, kem.kem_pub]) {
+      const { keyring_version, sealed } = await app.sealKeyringToDevice(aliceRing2, device, kemPub);
+      assert.equal(keyring_version, 2);
+      const opened = await plainKr.openKeyringFromDevice({ boxPriv: box.privateKey, boxPub: device.box_pub, kemPriv: kemPub ? kem.kem_priv : null, userId: alice, deviceId: device.device_id, keyringVersion: 2, sealed });
+      assert.deepEqual(opened, aliceRing2);
+    }
+
+    // And to the recovery phrase.
+    const phrase = rec.generateRecoveryPhrase();
+    const keys = await rec.deriveRecoveryKey(phrase);
+    for (const kemPub of ["", keys.kemPublicKey]) {
+      const { keyring_version, sealed } = await app.sealKeyringForRecovery(aliceRing2, keys.publicKey, kemPub);
+      const opened = await rec.openKeyringWithRecoveryKey({ keys, userId: alice, keyringVersion: keyring_version, recoveryPub: keys.publicKey, recoveryKemPub: kemPub, sealed });
+      assert.deepEqual(opened, aliceRing2);
+    }
+    rec.wipeRecoveryKey(keys);
+  } finally {
+    useClientCore(null);
+  }
+});
