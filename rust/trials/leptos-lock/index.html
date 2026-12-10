@@ -36,11 +36,17 @@
     const backend = {
       lockInfo: null,
       async setPasscode(passcode, minutes) { await wait(300); this.lockInfo = { idle_minutes: minutes }; },
-      async setLockIdle(minutes) { await wait(100); this.lockInfo = { idle_minutes: minutes }; },
+      async setLockIdle(minutes) {
+        await wait(100);
+        // The browser check sets this to see what a failed save looks like.
+        if (window.__failNextIdle) { window.__failNextIdle = false; throw new Error("Couldn't save that. Try again."); }
+        this.lockInfo = { idle_minutes: minutes };
+      },
       async removePasscode() { await wait(100); this.lockInfo = null; },
       async lockNow() { document.title = "Locked (pretend)"; },
     };
-    mount_lock_section(document.getElementById("mount"), backend);
+    // Kept so a host page could unmount it; this demo page never does.
+    window.__unmountLock = mount_lock_section(document.getElementById("mount"), backend);
     window.__mountedMs = performance.now() - started;
   </script>
 </body>

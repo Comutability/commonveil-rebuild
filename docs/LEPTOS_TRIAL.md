@@ -38,7 +38,9 @@ Two small differences, both in the trial's favour, which the React screen could 
 ## Accessibility
 
 CI runs axe (WCAG 2.0 A and AA, 2.1 AA and best practice) on the screen with the lock off and on,
-goes through the whole flow by the fields' labels, and records the Tab order. The results are in
+goes through the flow by the fields' labels (turning it on, a mismatched passcode, changing the
+lock time, a failed save of the lock time, changing the passcode, turning it off), and records the
+Tab order. The results are in
 the job summary.
 
 ## Size and speed
@@ -67,8 +69,11 @@ What the numbers say:
 
 - **Build:** a second toolchain (the wasm32 target, wasm-bindgen, wasm-opt) for every interface
   change, alongside or instead of Vite.
-- **Styles:** the trial uses the app's Tailwind class names, so inside the app it would look the
-  same; Tailwind would need to scan `.rs` files too.
+- **Styles:** the layout uses the app's Tailwind class names, and Tailwind would need to scan
+  `.rs` files too. That alone isn't enough: the buttons and fields use short class names
+  (`btn-primary`, `btn-ghost`, `input`) that only the trial's own `index.html` styles, while the
+  React app styles them through its button and input components. Inside the app, those component
+  styles would need porting, or both sides would need shared classes.
 - **Mixing:** a Leptos screen can sit inside the React app (mount it into a `div`, as the trial
   does), so a move could go one screen at a time.
 - **People:** contributors would need Rust as well as, or instead of, JavaScript. That matters for

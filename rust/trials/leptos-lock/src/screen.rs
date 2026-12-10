@@ -41,13 +41,14 @@ struct Status {
 }
 
 /// Mount the section into `el`. Call again with a fresh backend when the lock changes (React
-/// re-renders on useSecure() changes; here the wrapper remounts). Returns nothing: the section
-/// lives until `el` is removed.
+/// re-renders on useSecure() changes; here the wrapper remounts). Returns a function that unmounts
+/// the section and frees what it holds: call it before removing `el` or mounting again. Until
+/// then the section stays live.
 #[wasm_bindgen]
-pub fn mount_lock_section(el: web_sys::HtmlElement, backend: JsValue) {
+pub fn mount_lock_section(el: web_sys::HtmlElement, backend: JsValue) -> JsValue {
     let backend = Backend(backend);
     let handle = leptos::mount::mount_to(el, move || view! { <LockSection backend=backend.clone() /> });
-    handle.forget();
+    Closure::once_into_js(move || drop(handle))
 }
 
 #[component]
@@ -62,7 +63,7 @@ fn LockSection(backend: Backend) -> impl IntoView {
 
     let run = {
         let backend = backend.clone();
-        move |name: &'static str, args: Vec<JsValue>, ok: String, after: Box<dyn FnOnce()>| {
+        move |name: &'static str, args: Vec<JsValue>, ok: String, after: Box<dyn FnOnce()>, undo: Box<dyn FnOnce()>| {
             let backend = backend.clone();
             set_status.set(Status { busy: true, ..Default::default() });
             spawn_local(async move {
@@ -71,7 +72,10 @@ fn LockSection(backend: Backend) -> impl IntoView {
                         after();
                         set_status.set(Status { msg: ok, ..Default::default() });
                     }
-                    Err(error) => set_status.set(Status { error, ..Default::default() }),
+                    Err(error) => {
+                        undo();
+                        set_status.set(Status { error, ..Default::default() });
+                    }
                 }
             });
         }
@@ -98,6 +102,7 @@ fn LockSection(backend: Backend) -> impl IntoView {
                     set_editing.set(false);
                     set_lock_on.set(Some(minutes));
                 }),
+                Box::new(|| {}),
             );
         }
     };
@@ -125,10 +130,19 @@ fn LockSection(backend: Backend) -> impl IntoView {
                             id="lock-idle"
                             class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                             disabled=move || status.get().busy
+                            prop:value=move || idle.get().to_string()
                             on:change=move |ev| {
                                 let m: u32 = event_target_value(&ev).parse().unwrap_or(rules::DEFAULT_IDLE);
+                                // If saving fails, put the choice back to the time still in use.
+                                let saved = lock_on.get_untracked().unwrap_or(rules::DEFAULT_IDLE);
                                 set_idle.set(m);
-                                run_idle("setLockIdle", vec![m.into()], "Saved.".into(), Box::new(move || set_lock_on.set(Some(m))));
+                                run_idle(
+                                    "setLockIdle",
+                                    vec![m.into()],
+                                    "Saved.".into(),
+                                    Box::new(move || set_lock_on.set(Some(m))),
+                                    Box::new(move || set_idle.set(saved)),
+                                );
                             }
                         >
                             {options(minutes)}
@@ -144,7 +158,7 @@ fn LockSection(backend: Backend) -> impl IntoView {
                             set_status.set(Status::default());
                         }>"Change passcode"</button>
                         <button type="button" class="btn-ghost text-destructive" disabled=move || status.get().busy on:click=move |_| {
-                            run_off("removePasscode", vec![], rules::TURNED_OFF.into(), Box::new(move || set_lock_on.set(None)));
+                            run_off("removePasscode", vec![], rules::TURNED_OFF.into(), Box::new(move || set_lock_on.set(None)), Box::new(|| {}));
                         }>"Turn off"</button>
                     </div>
                 </div>

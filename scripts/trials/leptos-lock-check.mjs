@@ -49,6 +49,18 @@ try {
   const on = await axe();
   await page.getByLabel("Lock after").selectOption("60");
   await page.getByText("Saved.").waitFor();
+  // A failed save puts the choice back to the time still in use.
+  await page.evaluate(() => { window.__failNextIdle = true; });
+  await page.getByLabel("Lock after").selectOption("5");
+  await page.getByRole("alert").filter({ hasText: "Couldn't save that." }).waitFor();
+  if ((await page.getByLabel("Lock after").inputValue()) !== "60") fail("a failed save should show the saved time again");
+  // Change the passcode.
+  await page.getByRole("button", { name: "Change passcode" }).click();
+  await page.getByLabel("New passcode").fill("a different long passcode");
+  await page.getByLabel("Type it again").fill("a different long passcode");
+  await page.getByRole("button", { name: "Change passcode" }).click();
+  await page.getByText("Passcode changed.").waitFor();
+  await page.getByText("On.", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Turn off" }).click();
   await page.getByText("The lock is off.", { exact: false }).waitFor();
 
