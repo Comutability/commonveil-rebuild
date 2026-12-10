@@ -7,10 +7,11 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 ## [0.24.38](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.38): A plan for moving commonveil.online onto its own server
 
-_2026-12-05_
+_2026-12-10_
 
 - Nothing changes for you yet. This release adds a written plan (docs/HOSTING_MOVE.md) for moving commonveil.online off the Base44 platform and onto the same Rust server self-hosted sites run.
-- The plan keeps your account, passkeys, messages and servers as they are, because the new server reads the same records. It's a proposal: when and where it happens is still to be decided.
+- The new server reads the same records, so accounts, passwords, passkeys, messages and servers carry over. The exception is accounts that still sign in with an email only: before the move, they'll be asked to set a password or add a passkey, and the move waits until every one has.
+- It will run on a small server in the UK or EU, with notice in the app a week before and on the day. The date isn't set yet.
 
 ## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Earlier automated code review
 

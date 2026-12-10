@@ -71,7 +71,7 @@ still imports. The Rust server uses the current protocol from its repository, pi
 | --- | --- |
 | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | Every feature, for the people using it. Built from the Help Centre's articles in `src/content/help/`. |
 | [`docs/SELF_HOSTING.md`](docs/SELF_HOSTING.md) | Running your own site: install, settings, admins, updates, backups, other sites, no-internet sites. |
-| [`docs/HOSTING_MOVE.md`](docs/HOSTING_MOVE.md) | Proposal: moving commonveil.online from Base44 to the Rust server, and the decisions it needs. |
+| [`docs/HOSTING_MOVE.md`](docs/HOSTING_MOVE.md) | The plan for moving commonveil.online from Base44 to the Rust server, with its decisions. |
 | [`docs/FEDERATION.md`](docs/FEDERATION.md) | The Commonveil Protocol (`commonveil/1`): addresses, signed site-to-site requests, endpoints, privacy. |
 | [`docs/IDENTITY.md`](docs/IDENTITY.md) | Accounts on self-hosted sites: passkeys, the owner key, device checks, recovery. |
 | [`docs/OFFLINE.md`](docs/OFFLINE.md) | Offline mode, holding messages, local sites, and the design for a phone-to-phone mesh. |

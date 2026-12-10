@@ -1,7 +1,6 @@
 # Moving commonveil.online from Base44 to the Rust server
 
-**Status: proposal (task 102).** Nothing here has been done yet, and the choices marked
-**Decision** are Michael's. Written on 5 December 2026 from the code on `main` (0.24.32); updated 10 December 2026 after review.
+**Status: plan (task 102), decisions settled.** The move itself hasn't happened yet. Written on 5 December 2026 from the code on `main` (0.24.32); updated 10 December 2026 after review.
 
 ## Why move
 
@@ -33,16 +32,20 @@ So the move is a copy of records, not a conversion. In particular:
 - **Messages and files** are end-to-end encrypted on people's devices, so the move copies
   ciphertext and nothing becomes readable to anyone new.
 
-## Decisions for Michael
+## Decisions
 
-1. **Where it runs.** A small VPS is enough to start (the self-hosting guide says 1 GB of memory
-   and a few GB of disk serve a few hundred people). Pick a provider and region, ideally in the UK
-   or EU for data protection, and check current prices before choosing. A home server works but
-   means the site is down whenever the connection or power is.
-2. **When.** A quiet hour for the final copy; expect about 30 to 60 minutes read-only.
-3. **What happens to the Base44 app afterwards.** Proposed: keep it read-only and unpublished for
-   14 days as the way back, then delete it.
-4. **Whether to announce in advance.** Proposed: a notice in the app a week before, and on the day.
+Michael delegated these on 10 December 2026 ("don't wait for approval from me"), so they're
+settled as below. Buying the server, pointing DNS and the switch itself still need someone with the
+accounts to do them.
+
+1. **Where it runs.** A small VPS in the UK or EU, for data protection: 1 GB of memory and a few
+   GB of disk serve a few hundred people (the self-hosting guide). The provider is chosen, by
+   current price, when it's bought.
+2. **When.** Only once step 1b's count of email-only accounts without a password or passkey is
+   zero, then in a quiet hour for the final copy; expect about 30 to 60 minutes read-only.
+3. **The Base44 app afterwards.** Kept read-only and unpublished for 14 days as the way back,
+   then deleted.
+4. **Announcing it.** A notice in the app a week before, and on the day.
 
 ## Steps
 
@@ -89,8 +92,7 @@ Before the rehearsal, and again before the switch:
    also asks for a proof signed by that device (`proven_change` for `account.set_password` in
    `rust/commonveil-server/src/identity.rs`). So it has to be that device's browser, still holding
    its keys, that sets the password; a session on any other browser is refused. Once that session ends, someone with no owner key **is locked out** for good, and
-   someone with one needs their recovery phrase. **Decision**: whether to delay the switch until
-   the count is zero, or go ahead and tell those people first.
+   someone with one needs their recovery phrase. So the switch waits until the count is zero (decision 2).
 
 ### 2. Rehearse on a copy
 
