@@ -2,10 +2,21 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.34",
+      "date": "2026-12-10",
+      "title": "Security update for the JSON library",
+      "commit": null,
+      "notes": [
+        "Updates serde_json, the library the Rust server uses to read JSON, from 1.0.154 to 1.0.157. This fixes three published weaknesses (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).",
+        "The most serious one let a request with very deeply nested JSON crash the server by overflowing its stack. Updating closes it.",
+        "No other change to the app."
+      ]
+    },
+    {
       "version": "0.24.33",
       "date": "2026-12-05",
       "title": "Close the proposal sync panel without stopping synchronisation",
-      "commit": null,
+      "commit": "5247f8876b922cb96473523a44541fee80f29fae",
       "notes": [
         "Community admins can close the Secure Net proposals panel using its X button, even while synchronisation is running. Closing the panel only changes what is shown; it does not skip proposals, stop scheduled checks or cancel queued retries.",
         "The panel stays closed on the same browser and account, including after a refresh. It opens again when a fresh GitHub snapshot contains a previously unseen SNIP number, not when the same proposals are checked again or their status changes."
