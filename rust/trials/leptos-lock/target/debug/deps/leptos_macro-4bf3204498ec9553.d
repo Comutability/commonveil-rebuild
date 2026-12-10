@@ -1,0 +1,18 @@
+/home/claude/commonveil-rebuild/rust/trials/leptos-lock/target/debug/deps/leptos_macro-4bf3204498ec9553.d: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/params.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/mod.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/component_builder.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/slot_helper.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/utils.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/component.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/diagnostics.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/lazy.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/memo.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/slice.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/slot.rs
+
+/home/claude/commonveil-rebuild/rust/trials/leptos-lock/target/debug/deps/libleptos_macro-4bf3204498ec9553.so: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/params.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/mod.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/component_builder.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/slot_helper.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/utils.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/component.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/diagnostics.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/lazy.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/memo.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/slice.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/slot.rs
+
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/lib.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/params.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/mod.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/component_builder.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/slot_helper.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/view/utils.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/component.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/diagnostics.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/lazy.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/memo.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/slice.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_macro-0.8.20/src/slot.rs:
+
+# env-dep:SERVER_FN_PREFIX

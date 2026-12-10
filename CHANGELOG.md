@@ -5,12 +5,20 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
-## [0.24.37](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.37): A trial of Leptos for one Settings screen
+## [0.24.44](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.44): A trial of Leptos for one Settings screen
 
 _2026-12-10_
 
 - The passcode lock from Settings has been rebuilt in Leptos, a Rust interface library, as a trial beside the React version. It isn't part of the app: nothing changes on commonveil.online or in the Docker image.
 - A separate check builds it, measures its size beside the React build, and tests it in a browser for accessibility and for the whole on, change and off flow. docs/LEPTOS_TRIAL.md has the comparison.
+
+## [0.24.38](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.38): A plan for moving commonveil.online onto its own server
+
+_2026-12-10_
+
+- Nothing changes for you yet. This release adds a written plan (docs/HOSTING_MOVE.md) for moving commonveil.online off the Base44 platform and onto the same Rust server self-hosted sites run.
+- The new server reads the same records, so accounts, passwords, passkeys, messages and servers carry over. The exception is accounts that still sign in with an email only: before the move, they'll be asked to set a password or add a passkey, and the move waits until every one has.
+- It will run on a small server in the UK or EU, with notice in the app a week before and on the day. The date isn't set yet.
 
 ## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Earlier automated code review
 
