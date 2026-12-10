@@ -245,6 +245,12 @@ doesn't keep anything it could hand over that would be useful: messages are encr
 devices. People who move make an account on the new site; with both sites talking to each other,
 they can keep talking to people who stay.
 
+`commonveil-server import-base44 <folder>` is different: it's for moving **the whole** hosted site
+onto its own server under the same address, as planned for commonveil.online
+(`docs/HOSTING_MOVE.md`), not for one person moving. It only runs on a new, empty site, and checks
+every record and file against the export's counts and hashes before writing anything. The export
+side doesn't exist yet.
+
 ## Troubleshooting
 
 - **The site doesn't load, or certificates fail:** check DNS points at this computer and ports 80

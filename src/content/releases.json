@@ -2,10 +2,21 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.39",
+      "date": "2026-12-10",
+      "title": "An import command for moving a Base44-hosted site onto its own server",
+      "commit": null,
+      "notes": [
+        "Self-hosted servers have a new admin command, import-base44, which copies a Base44-hosted site's exported records and files into a new, empty site. It's the first piece of the plan for moving commonveil.online onto its own server.",
+        "It refuses a site that already has accounts. Every count and hash is checked against the export before anything is written, and the records go in as one transaction, so a failed import leaves nothing behind. Records keep their ids and dates; fields the server doesn't know are left out and listed.",
+        "Nothing changes for anyone using a site today. The export side and the move itself still need decisions first."
+      ]
+    },
+    {
       "version": "0.24.34",
       "date": "2026-12-10",
       "title": "Security update for the JSON library",
-      "commit": null,
+      "commit": "b42414bf9657faeb67193773af65d026464343d4",
       "notes": [
         "Updates serde_json, the library the Rust server uses to read JSON, from 1.0.154 to 1.0.157. This fixes three published weaknesses (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).",
         "The most serious one let a request with very deeply nested JSON crash the server by overflowing its stack. Updating closes it.",

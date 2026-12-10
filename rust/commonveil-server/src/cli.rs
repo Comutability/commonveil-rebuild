@@ -6,6 +6,8 @@
 //!   reset-password <username> set a temporary password and print it
 //!   setup-code                the one-time code for creating a new site's first (admin) account
 //!   backup                    copy the database to DATA_DIR/backups
+//!   import-base44 <folder>    copy a Base44-hosted site's export into this new, empty site
+//!                             (docs/HOSTING_MOVE.md; scripts/export-base44.mjs makes the folder)
 //!   version                   print this site's version
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
@@ -28,6 +30,9 @@ pub fn run(config: &Config, args: &[String]) -> i32 {
     if command == "version" {
         println!("{}", config.version);
         return 0;
+    }
+    if command == "import-base44" {
+        return import_base44(config, &arg);
     }
     let db = match Connection::open(&config.db_file) {
         Ok(db) => db,
@@ -133,6 +138,44 @@ pub fn run(config: &Config, args: &[String]) -> i32 {
                 Err(e) => fail(&format!("The backup couldn't be made: {e}")),
             }
         }
-        _ => fail(&format!("Unknown command {command}. Try: make-admin, make-owner, reset-password, setup-code, backup, version")),
+        _ => fail(&format!("Unknown command {command}. Try: make-admin, make-owner, reset-password, setup-code, backup, import-base44, version")),
+    }
+}
+
+fn import_base44(config: &Config, folder: &str) -> i32 {
+    if folder.is_empty() {
+        return fail("Give the folder the export was written to: import-base44 <folder>");
+    }
+    let entities = std::env::var("ENTITIES_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| crate::config::app_root().join("base44/entities"));
+    let store = match crate::store::Store::open(
+        config.db_file.to_str().unwrap_or(":memory:"),
+        crate::store::load_schemas(&entities),
+    ) {
+        Ok(s) => s,
+        Err(e) => return fail(&format!("Couldn't open the database: {e}")),
+    };
+    let files =
+        crate::file_store::FileStore::new(&config.files_dir, &config.secret, &config.site_url);
+    match crate::import_base44::run(&store, &files, std::path::Path::new(folder)) {
+        Ok(report) => {
+            for (entity, n) in &report.counts {
+                println!("{entity}: {n}");
+            }
+            println!("Files: {}", report.files);
+            for (entity, fields) in &report.dropped {
+                println!(
+                    "Left out of {entity} (not in its schema): {}",
+                    fields.iter().cloned().collect::<Vec<_>>().join(", ")
+                );
+            }
+            for entity in &report.unknown {
+                println!("Not imported (this server has no {entity}): {entity}.json");
+            }
+            println!("Done. Every count and hash matched the export.");
+            0
+        }
+        Err(e) => fail(&e),
     }
 }
