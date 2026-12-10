@@ -85,7 +85,10 @@ Before the rehearsal, and again before the switch:
 4. A week before the switch, count again. After the switch, someone still without a password or
    passkey can get in only if a device is still signed in when the switch happens: sessions carry
    over (the `access-tokens` secret and `CvRefresh` are copied), and a live session can still set
-   a password. Once that session ends, someone with no owner key **is locked out** for good, and
+   a password, with one condition: if the account has an active encryption device, the server
+   also asks for a proof signed by that device (`proven_change` for `account.set_password` in
+   `rust/commonveil-server/src/identity.rs`). So it has to be that device's browser, still holding
+   its keys, that sets the password; a session on any other browser is refused. Once that session ends, someone with no owner key **is locked out** for good, and
    someone with one needs their recovery phrase. **Decision**: whether to delay the switch until
    the count is zero, or go ahead and tell those people first.
 
@@ -96,7 +99,9 @@ Before the rehearsal, and again before the switch:
 2. Export from Base44 and import. Compare the counts and hashes.
 3. Check: an email-only account that set a password in step 1b signs in with its username and
    password, and one that didn't is refused with `SIGN_IN_REQUIRED`. Also check that a session
-   started on Base44 before the copy still works on the new server and can set a password. An existing account can sign in with its password and with a passkey (passkeys won't
+   started on Base44 before the copy still works on the new server and can set a password, both
+   for an account with no encryption device and, signed by that device, for one with one; and that
+   the same request from another browser of an account with a device is refused. An existing account can sign in with its password and with a passkey (passkeys won't
    work on the temporary name, so this part waits for the real cutover), message history loads
    and decrypts on a device that already has the keys, server channels and roles look right, a
    push notification arrives, and another Commonveil site still sees this one.
