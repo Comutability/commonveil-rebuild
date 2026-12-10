@@ -1,9 +1,0 @@
-/home/claude/commonveil-rebuild/rust/trials/leptos-lock/target/debug/deps/erased-2c7ea8e42f3443b4.d: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/erased_box.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/erased_mut_ref.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/erased_ref.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/../README.md
-
-/home/claude/commonveil-rebuild/rust/trials/leptos-lock/target/debug/deps/liberased-2c7ea8e42f3443b4.rmeta: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/erased_box.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/erased_mut_ref.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/erased_ref.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/../README.md
-
-/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/lib.rs:
-/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/erased_box.rs:
-/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/erased_mut_ref.rs:
-/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/erased_ref.rs:
-/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/erased-0.1.2/src/../README.md:

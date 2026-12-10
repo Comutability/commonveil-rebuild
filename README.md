@@ -90,6 +90,7 @@ still imports. The Rust server uses the current protocol from its repository, pi
 | [`docs/SERVERS_AND_VOICE.md`](docs/SERVERS_AND_VOICE.md) | Post-quantum keys, servers and voice calls, and platform notes. |
 | [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) | What is and isn't protected, against whom, and the known limitations. |
 | [`docs/REBUILD_REVIEW.md`](docs/REBUILD_REVIEW.md) | Why the app was rebuilt in October 2026, and the review findings fixed before launch. |
+| [`docs/LEPTOS_TRIAL.md`](docs/LEPTOS_TRIAL.md) | A trial, not part of the app: one Settings screen rebuilt in Leptos and compared with React. |
 | [`AGENTS.md`](AGENTS.md) | Rules for anyone (person or AI) changing this repository. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Every release since 0.1.0. |
 

@@ -2,10 +2,20 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.44",
+      "date": "2026-12-10",
+      "title": "A trial of Leptos for one Settings screen",
+      "commit": null,
+      "notes": [
+        "The passcode lock from Settings has been rebuilt in Leptos, a Rust interface library, as a trial beside the React version. It isn't part of the app: nothing changes on commonveil.online or in the Docker image.",
+        "A separate check builds it, measures its size beside the React build, and tests it in a browser for accessibility and for turning the lock on, changing the passcode and the lock time (including a failed save), and turning it off. docs/LEPTOS_TRIAL.md has the comparison."
+      ]
+    },
+    {
       "version": "0.24.42",
       "date": "2026-12-10",
       "title": "Faster first visits: the app loads only when you open it",
-      "commit": null,
+      "commit": "16055635f2485288a3ec844bf36451c9233887a8",
       "notes": [
         "The public site no longer downloads the whole app. Opening the home page or Help now downloads about 318 KB (compressed) instead of about 584 KB.",
         "The app itself (conversations, servers, settings, admin) downloads the first time you open it, as one file, so moving between its screens doesn't wait again. Sign-in pages and invite pages load on their own too.",
