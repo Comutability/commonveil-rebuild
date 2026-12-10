@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import { lazyPage } from "@/lib/lazyPage";
+import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import { Toaster } from "@/components/ui/toaster";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClientInstance } from "@/lib/query-client";
@@ -64,6 +65,7 @@ function AppRoutes() {
   if (authError?.type === "user_not_registered") return <UserNotRegisteredError />;
 
   return (
+    <RouteErrorBoundary>
     <Suspense fallback={<FullScreenLoading />}>
     <Routes>
       <Route element={<SiteLayout />}>
@@ -113,6 +115,7 @@ function AppRoutes() {
       </Route>
     </Routes>
     </Suspense>
+    </RouteErrorBoundary>
   );
 }
 

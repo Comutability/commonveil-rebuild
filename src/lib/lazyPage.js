@@ -28,9 +28,17 @@ export function lazyPage(load) {
       let already = false;
       try { already = s?.getItem(KEY) === "1"; } catch { /* storage may be unavailable */ }
       if (s && !already && typeof window !== "undefined" && navigator.onLine !== false) {
-        try { s.setItem(KEY, "1"); } catch { /* storage may be unavailable */ }
-        window.location.reload();
-        return new Promise(() => {}); // the page is going away
+        // Reload only once the marker is saved: without it, a file that stays missing would
+        // reload the page over and over.
+        let marked = false;
+        try {
+          s.setItem(KEY, "1");
+          marked = true;
+        } catch { /* storage full or refused: show the error instead */ }
+        if (marked) {
+          window.location.reload();
+          return new Promise(() => {}); // the page is going away
+        }
       }
       throw error;
     }
