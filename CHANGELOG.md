@@ -13,6 +13,14 @@ _2026-12-10_
 - When an operator trusts another site, they now include the features from that site's document. The relay records the ones both sites share and won't exchange messages with a site unless both support everything delivery needs.
 - Sites trusted on the relay before this release need to be trusted again, with their features, before messages flow to or from them. The relay stays experimental and off unless an operator turns it on.
 
+## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Earlier automated code review
+
+_2026-12-10_
+
+- Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.
+- No changes to application functionality or security checks.
+- A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run.
+
 ## [0.24.34](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.34): Security update for the JSON library
 
 _2026-12-10_
