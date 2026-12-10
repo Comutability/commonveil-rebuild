@@ -47,7 +47,21 @@ Measured by CI on each run, in the job summary: the WebAssembly and its JavaScri
 `wasm-opt -Oz`), gzipped, beside the React chunk that holds the same section and the React app's
 JavaScript in total; and, in Chromium, the time from opening the page to the section showing.
 
-Results from the first run are recorded below once it has finished.
+First run (CI, 10 December 2026, Chromium on GitHub's Linux runner, the demo page with no app around it):
+
+| Measure | Leptos screen | React |
+| --- | --- | --- |
+| Download, gzipped | 78.6 KB (71.9 KB WebAssembly, 6.7 KB glue) | 583.7 KB: the whole app is one JavaScript file, so this screen can't be measured apart |
+| Page open to section visible | 62 ms | not measured: the React screen needs the signed-in app around it |
+| WebAssembly load and mount | 14 ms | n/a |
+| axe violations, lock off / on | 0 / 0 | not run in this trial |
+| Tab order with the lock off | Passcode, Type it again, Lock after, then out of the page (Turn on is disabled until both fields are filled, as in React) | same controls, same order (by reading the code) |
+
+What the numbers say:
+
+- About 72 KB of the 78.6 KB is Leptos and Rust's runtime, paid once. More screens would add less each, but the first one costs about an eighth of today's whole React app.
+- The bigger finding is on the React side: the app ships as **one 584 KB file**, with no splitting by page. Splitting the React app by route would cut what a first visit downloads without changing framework. That is worth doing whatever is decided about Leptos.
+- 62 ms to show the section is fast, but it's a demo page; inside the app, the comparison that matters is with React already loaded, where the Leptos screen would be an extra download.
 
 ## What it would take
 
@@ -62,6 +76,11 @@ Results from the first run are recorded below once it has finished.
 
 ## Recommendation
 
-Proposed, for Michael to decide: keep React for the interface for now. Revisit only if the measured
-size or speed is clearly better, or if sharing code with the Rust core starts to matter more than
-the larger pool of people who can work on a React screen.
+Proposed, for Michael to decide:
+
+- Keep React for the interface for now. Leptos matched every feature and passed axe, but it adds a
+  second runtime (about 72 KB) without a clear gain while React is still loaded.
+- Split the React build by route first: it's the size win the trial uncovered, at no framework cost.
+- Revisit Leptos (task 88) once the hosted site runs on the Rust server, if sharing code between
+  the interface and the Rust core starts to matter more than the larger pool of people who can
+  work on a React screen.

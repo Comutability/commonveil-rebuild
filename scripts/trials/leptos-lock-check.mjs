@@ -57,7 +57,7 @@ try {
   await page.getByRole("heading", { name: "Passcode lock" }).click();
   for (let i = 0; i < 5; i++) {
     await page.keyboard.press("Tab");
-    order.push(await page.evaluate(() => document.activeElement?.id || document.activeElement?.textContent?.trim()));
+    order.push(await page.evaluate(() => { const el = document.activeElement; return !el || el === document.body ? "(out of the page)" : el.id || el.textContent.trim().slice(0, 40); }));
   }
 
   const report = { visibleMs, mountedMs: Math.round(mountedMs), axeViolationsOff: off.map((v) => v.id), axeViolationsOn: on.map((v) => v.id), tabOrder: order, pageErrors: errors };
