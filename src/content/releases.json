@@ -13,6 +13,17 @@
       ]
     },
     {
+      "version": "0.24.38",
+      "date": "2026-12-10",
+      "title": "A plan for moving commonveil.online onto its own server",
+      "commit": "7964ba297a38ae885e6f04f5dfa3962816b854e2",
+      "notes": [
+        "Nothing changes for you yet. This release adds a written plan (docs/HOSTING_MOVE.md) for moving commonveil.online off the Base44 platform and onto the same Rust server self-hosted sites run.",
+        "The new server reads the same records, so accounts, passwords, passkeys, messages and servers carry over. The exception is accounts that still sign in with an email only: before the move, they'll be asked to set a password or add a passkey, and the move waits until every one has.",
+        "It will run on a small server in the UK or EU, with notice in the app a week before and on the day. The date isn't set yet."
+      ]
+    },
+    {
       "version": "0.24.35",
       "date": "2026-12-10",
       "title": "Earlier automated code review",
