@@ -15,6 +15,14 @@ _2026-12-04_
 - Nothing changes for Commonveil accounts, sign-in or existing messages. This change needs a person's security review before release.
 - Sites check each source of an identity's history on its own, so one hostile source can't make an identity unreadable. The draft also says how to recover after a stolen key: move the identity to new home sites, and give them your recovery before publishing it anywhere else.
 
+## [0.24.34](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.34): Security update for the JSON library
+
+_2026-12-10_
+
+- Updates serde_json, the library the Rust server uses to read JSON, from 1.0.154 to 1.0.157. This fixes three published weaknesses (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).
+- The most serious one let a request with very deeply nested JSON crash the server by overflowing its stack. Updating closes it.
+- No other change to the app.
+
 ## [0.24.33](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.33): Close the proposal sync panel without stopping synchronisation
 
 _2026-12-05_

@@ -15,6 +15,17 @@
       ]
     },
     {
+      "version": "0.24.34",
+      "date": "2026-12-10",
+      "title": "Security update for the JSON library",
+      "commit": "b42414bf9657faeb67193773af65d026464343d4",
+      "notes": [
+        "Updates serde_json, the library the Rust server uses to read JSON, from 1.0.154 to 1.0.157. This fixes three published weaknesses (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).",
+        "The most serious one let a request with very deeply nested JSON crash the server by overflowing its stack. Updating closes it.",
+        "No other change to the app."
+      ]
+    },
+    {
       "version": "0.24.33",
       "date": "2026-12-05",
       "title": "Close the proposal sync panel without stopping synchronisation",
