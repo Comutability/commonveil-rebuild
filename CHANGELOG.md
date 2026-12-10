@@ -5,13 +5,22 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
-## [0.24.39](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.39): An import command for moving a Base44-hosted site onto its own server
+## [0.24.46](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.46): An import command for moving a Base44-hosted site onto its own server
 
 _2026-12-10_
 
 - Self-hosted servers have a new admin command, import-base44, which copies a Base44-hosted site's exported records and files into a new, empty site. It's the first piece of the plan for moving commonveil.online onto its own server.
 - It refuses a site that already has accounts. Every count and hash is checked against the export before anything is written, and the records go in as one transaction, so a failed import leaves nothing behind. Records keep their ids and dates; fields the server doesn't know are left out and listed.
 - Nothing changes for anyone using a site today. The export side and the move itself still need decisions first.
+
+## [0.24.42](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.42): Faster first visits: the app loads only when you open it
+
+_2026-12-10_
+
+- The public site no longer downloads the whole app. Opening the home page or Help now downloads about 318 KB (compressed) instead of about 584 KB.
+- The app itself (conversations, servers, settings, admin) downloads the first time you open it, as one file, so moving between its screens doesn't wait again. Sign-in pages and invite pages load on their own too.
+- If a page that was open across a new release asks for a file that's gone, it reloads once to pick up the new release. If it still can't load, for example because the connection dropped, it says so and offers to try again, instead of a blank screen.
+- If you're signed in, the app is fetched in the background once the page is idle, so it opens without a wait later. Offline use is unchanged.
 
 ## [0.24.38](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.38): A plan for moving commonveil.online onto its own server
 
