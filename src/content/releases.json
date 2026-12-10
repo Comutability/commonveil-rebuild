@@ -12,6 +12,17 @@
       ]
     },
     {
+      "version": "0.24.35",
+      "date": "2026-12-10",
+      "title": "Earlier automated code review",
+      "commit": "8acbf2e2c5c27646090fcbae12f67822926ef8e5",
+      "notes": [
+        "Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.",
+        "No changes to application functionality or security checks.",
+        "A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run."
+      ]
+    },
+    {
       "version": "0.24.34",
       "date": "2026-12-10",
       "title": "Security update for the JSON library",

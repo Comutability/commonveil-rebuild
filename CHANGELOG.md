@@ -12,6 +12,14 @@ _2026-12-05_
 - Nothing changes for you yet. This release adds a written plan (docs/HOSTING_MOVE.md) for moving commonveil.online off the Base44 platform and onto the same Rust server self-hosted sites run.
 - The plan keeps your account, passkeys, messages and servers as they are, because the new server reads the same records. It's a proposal: when and where it happens is still to be decided.
 
+## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Earlier automated code review
+
+_2026-12-10_
+
+- Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.
+- No changes to application functionality or security checks.
+- A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run.
+
 ## [0.24.34](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.34): Security update for the JSON library
 
 _2026-12-10_
