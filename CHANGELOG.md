@@ -5,12 +5,27 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
-## [0.24.33](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.33): A plan for moving commonveil.online onto its own server
+## [0.24.38](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.38): A plan for moving commonveil.online onto its own server
 
 _2026-12-05_
 
 - Nothing changes for you yet. This release adds a written plan (docs/HOSTING_MOVE.md) for moving commonveil.online off the Base44 platform and onto the same Rust server self-hosted sites run.
 - The plan keeps your account, passkeys, messages and servers as they are, because the new server reads the same records. It's a proposal: when and where it happens is still to be decided.
+
+## [0.24.34](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.34): Security update for the JSON library
+
+_2026-12-10_
+
+- Updates serde_json, the library the Rust server uses to read JSON, from 1.0.154 to 1.0.157. This fixes three published weaknesses (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).
+- The most serious one let a request with very deeply nested JSON crash the server by overflowing its stack. Updating closes it.
+- No other change to the app.
+
+## [0.24.33](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.33): Close the proposal sync panel without stopping synchronisation
+
+_2026-12-05_
+
+- Community admins can close the Secure Net proposals panel using its X button, even while synchronisation is running. Closing the panel only changes what is shown; it does not skip proposals, stop scheduled checks or cancel queued retries.
+- The panel stays closed on the same browser and account, including after a refresh. It opens again when a fresh GitHub snapshot contains a previously unseen SNIP number, not when the same proposals are checked again or their status changes.
 
 ## [0.24.32](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.32): Documentation brought up to date
 

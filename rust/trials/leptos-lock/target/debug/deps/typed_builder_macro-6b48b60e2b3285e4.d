@@ -1,0 +1,10 @@
+/home/claude/commonveil-rebuild/rust/trials/leptos-lock/target/debug/deps/typed_builder_macro-6b48b60e2b3285e4.d: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/builder_attr.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/field_info.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/mutator.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/struct_info.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/util.rs
+
+/home/claude/commonveil-rebuild/rust/trials/leptos-lock/target/debug/deps/libtyped_builder_macro-6b48b60e2b3285e4.so: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/builder_attr.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/field_info.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/mutator.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/struct_info.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/util.rs
+
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/lib.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/builder_attr.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/field_info.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/mutator.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/struct_info.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typed-builder-macro-0.23.2/src/util.rs:

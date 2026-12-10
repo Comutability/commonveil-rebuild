@@ -1,7 +1,7 @@
 # Moving commonveil.online from Base44 to the Rust server
 
 **Status: proposal (task 102).** Nothing here has been done yet, and the choices marked
-**Decision** are Michael's. Written on 5 December 2026 from the code on `main` (0.24.32).
+**Decision** are Michael's. Written on 5 December 2026 from the code on `main` (0.24.32); updated 10 December 2026 after review.
 
 ## Why move
 
@@ -21,6 +21,11 @@ So the move is a copy of records, not a conversion. In particular:
 - **Accounts and sign-in** (`CvAccount`, `CvPasskey`, `CvDevice`, `CvRefresh`) are Commonveil's
   own, not Base44's, so passwords, passkeys and devices carry over. Passkeys are tied to the
   domain, so they keep working as long as the site stays at `commonveil.online`.
+- **Except accounts that still sign in only with an email.** Accounts made before Commonveil
+  sign-in (`CvAccount.kind` "platform") sign in through Base44's email sign-in
+  (`link_platform` in `base44/shared/handlers/identity.ts`). Those without a password or a passkey
+  have no way in on the Rust server, which has no email sign-in (its `link_platform` always answers
+  `SIGN_IN_REQUIRED`). They have to add one before the switch: see step 1b.
 - **Site secrets** (`CvSecret`: session signing, push keys and so on) are records too. Copying them
   keeps sessions valid and push notifications working.
 - **Federation identity** (`FedKey`, `FedSite` and the rest) carries over, so other sites go on
@@ -52,8 +57,11 @@ Add `commonveil-server import-base44 <folder>` to `rust/commonveil-server/src/cl
   silently: it runs as the service role, as Base44's export does).
 - Downloads files referenced by `Attachment` and other file fields into the server's file store
   and rewrites the references, checking each file's size and hash.
-- Prints a count per entity and a SHA-256 over each entity's records in id order, so the copy can
-  be compared with the source.
+- Prints a count per entity and a hash per entity, so the copy can be compared with the source.
+  Export and import hash the same thing: each record as canonical JSON (keys sorted, no spaces),
+  with every file reference replaced by `sha256:<hex>` of the file's bytes, then SHA-256 over
+  those lines in id order. The rewritten file addresses never enter the hash, so a correct copy
+  gives the same value on both sides, and a file that changed or went missing in transit doesn't.
 
 An export script (`scripts/export-base44.mjs`) pages through every entity with the Base44 API
 and writes those files, plus the same counts and hashes.
@@ -62,12 +70,27 @@ The Base44 site also needs a **site-wide read-only switch** for the final copy: 
 shows a maintenance notice and refuses every write. It doesn't exist yet, so it's part of this
 step.
 
+### 1b. Give every email-only account a Commonveil sign-in
+
+Before the rehearsal, and again before the switch:
+
+1. Count the accounts with `kind` "platform", an email, no password and no passkey. The site
+   already lets these accounts set a password (`set_password` in the account settings) and add a
+   passkey; nothing new is needed for that.
+2. Show those people a notice in the app asking them to set a password or add a passkey, with the
+   date of the switch.
+3. A week before the switch, count again. Anyone still without one can only get in afterwards
+   with their recovery phrase or from a device that already holds their keys. **Decision**:
+   whether to delay the switch for them, or go ahead and tell them that.
+
 ### 2. Rehearse on a copy
 
 1. Install a new server with `deploy/install.sh` on a temporary name (for example
    `move-test.commonveil.online`, with its own DNS record).
 2. Export from Base44 and import. Compare the counts and hashes.
-3. Check: an existing account can sign in with its password and with a passkey (passkeys won't
+3. Check: an email-only account that set a password in step 1b signs in with its username and
+   password, and one that didn't is refused with `SIGN_IN_REQUIRED` (as expected; it needs its
+   recovery phrase). An existing account can sign in with its password and with a passkey (passkeys won't
    work on the temporary name, so this part waits for the real cutover), message history loads
    and decrypts on a device that already has the keys, server channels and roles look right, a
    push notification arrives, and another Commonveil site still sees this one.
