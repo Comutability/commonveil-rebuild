@@ -15,6 +15,15 @@ _2026-12-04_
 - Nothing changes for Commonveil accounts, sign-in or existing messages. This change needs a person's security review before release.
 - Sites check each source of an identity's history on its own, so one hostile source can't make an identity unreadable. The draft also says how to recover after a stolen key: move the identity to new home sites, and give them your recovery before publishing it anywhere else.
 
+## [0.24.42](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.42): Faster first visits: the app loads only when you open it
+
+_2026-12-10_
+
+- The public site no longer downloads the whole app. Opening the home page or Help now downloads about 318 KB (compressed) instead of about 584 KB.
+- The app itself (conversations, servers, settings, admin) downloads the first time you open it, as one file, so moving between its screens doesn't wait again. Sign-in pages and invite pages load on their own too.
+- If a page that was open across a new release asks for a file that's gone, it reloads once to pick up the new release. If it still can't load, for example because the connection dropped, it says so and offers to try again, instead of a blank screen.
+- If you're signed in, the app is fetched in the background once the page is idle, so it opens without a wait later. Offline use is unchanged.
+
 ## [0.24.38](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.38): A plan for moving commonveil.online onto its own server
 
 _2026-12-10_
