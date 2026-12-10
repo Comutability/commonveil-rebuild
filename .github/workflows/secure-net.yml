@@ -73,7 +73,7 @@ jobs:
         run: |
           rm -rf .secure-net
           sed -i "s/${{ steps.check.outputs.pinned }}/${{ steps.check.outputs.latest }}/g" rust/Cargo.toml
-          cd rust && cargo update -p secure-net-core -p openmls_traits -p openmls_rust_crypto
+          cd rust && cargo update -p secure-net-core -p openmls_traits -p openmls_rust_crypto -p openmls_basic_credential
       - if: steps.check.outputs.new == 'true' && steps.check.outputs.reuse != 'true'
         uses: actions/setup-node@v5
         with:

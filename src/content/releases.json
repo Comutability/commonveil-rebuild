@@ -2,13 +2,67 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
-      "version": "0.24.29",
-      "date": "2026-12-01",
+      "version": "0.24.40",
+      "date": "2026-12-10",
       "title": "Earlier automated code review",
       "commit": null,
       "notes": [
         "Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.",
-        "No changes to application functionality or security checks."
+        "No changes to application functionality or security checks.",
+        "A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run."
+      ]
+    },
+    {
+      "version": "0.24.34",
+      "date": "2026-12-10",
+      "title": "Security update for the JSON library",
+      "commit": "b42414bf9657faeb67193773af65d026464343d4",
+      "notes": [
+        "Updates serde_json, the library the Rust server uses to read JSON, from 1.0.154 to 1.0.157. This fixes three published weaknesses (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).",
+        "The most serious one let a request with very deeply nested JSON crash the server by overflowing its stack. Updating closes it.",
+        "No other change to the app."
+      ]
+    },
+    {
+      "version": "0.24.33",
+      "date": "2026-12-05",
+      "title": "Close the proposal sync panel without stopping synchronisation",
+      "commit": "5247f8876b922cb96473523a44541fee80f29fae",
+      "notes": [
+        "Community admins can close the Secure Net proposals panel using its X button, even while synchronisation is running. Closing the panel only changes what is shown; it does not skip proposals, stop scheduled checks or cancel queued retries.",
+        "The panel stays closed on the same browser and account, including after a refresh. It opens again when a fresh GitHub snapshot contains a previously unseen SNIP number, not when the same proposals are checked again or their status changes."
+      ]
+    },
+    {
+      "version": "0.24.32",
+      "date": "2026-12-04",
+      "title": "Documentation brought up to date",
+      "commit": "7e3d81416a6f4fc2a0e052196ff4aacb79ed0b39",
+      "notes": [
+        "The README now explains how Commonveil and Secure Net fit together: Commonveil runs the identities on its sites, people own them (their keys stay on their devices), and Secure Net carries what they send to other sites, end to end encrypted and quantum-resistant.",
+        "Every document in the repository is now listed, with what is live and what is still experimental.",
+        "No change to the app.",
+        "The Secure Net integration guide now says plainly that sites keep a sealed copy of each account key that they can't open, and that the Secure Net layer carries direct messages within one site only for now."
+      ]
+    },
+    {
+      "version": "0.24.31",
+      "date": "2026-12-04",
+      "title": "Follows Secure Net 0.9.0",
+      "commit": "f3c2ee6ed2bbf131ea6107d0030b4db35ffbc93a",
+      "notes": [
+        "Moved to Secure Net 0.9.0. It adds early, experimental code for signing in to other sites with your Secure Net identity and for sites choosing what they show from each other. Commonveil doesn't use it yet, so nothing changes in how Commonveil works.",
+        "Existing messages stay readable."
+      ]
+    },
+    {
+      "version": "0.24.30",
+      "date": "2026-12-04",
+      "title": "Secure Net update removes the older Dalek dependency",
+      "commit": "e86ca7f909a4d932c48e80cb63593fe33cc66256",
+      "notes": [
+        "Moved to the latest Secure Net code. Its group-messaging library now uses the newer, fixed Dalek signature library, and so does Commonveil's own server, so the older Dalek version with a known security advisory is no longer built at all.",
+        "The temporary build setting that worked around that advisory is removed. Nothing changes in how Commonveil works or what it sends, and existing messages stay readable. This change still needs a person's security review before release."
       ]
     },
     {

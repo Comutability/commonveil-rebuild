@@ -167,6 +167,16 @@ and EXPERIMENTAL_RECIPIENT_CONSENT=false by default. The public hosted
 application only clarifies the protocol readiness status.
 
 
+## Secure Net 0.8.0 at 392ed9b (Commonveil 0.24.30)
+
+The pin moves to Secure Net main at 392ed9b42d4313f98ea50eb266eec5c1ff93e218 (its pull requests #29
+and #30). The protocol and its APIs are unchanged. Secure Net #29 moved its OpenMLS basic-credential
+copy to ed25519-dalek 3, so Commonveil now patches `openmls_basic_credential` from the same commit as
+the other OpenMLS copies, and the Rust server moves to ed25519-dalek 3 too. Together these take
+curve25519-dalek 4.1.3 (RUSTSEC-2026-0620) out of every Commonveil build, so the temporary serial
+backend setting (`.cargo/config.toml`) is removed. Secure Net #30 only adds its WebAssembly package
+branch; Commonveil doesn't use it yet. Neither change has had a person's security review.
+
 ## Secure Net 0.8.0 (Commonveil 0.24.23)
 
 The Rust workspace and Docker builds pin Secure Net 0.8.0, the merge of its pull request #20

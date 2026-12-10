@@ -20,6 +20,28 @@ independent conformance tests.
 | Each compatible relay or site | Site-key authentication, replay protection, durable encrypted delivery queues, envelope validation, signed and post-quantum sealed transport where negotiated, retry/acknowledgement and abuse controls |
 | Commonveil | Its own product, its older Commonveil-to-Commonveil federation compatibility layer and its integration of the independent Secure Net protocol |
 
+## Identities: Commonveil runs them, people own them
+
+Draft [SNIP-0014](https://github.com/Comutability/secure-net/pull/36) sets out the rule
+Commonveil follows:
+
+- **Commonveil runs identities on its sites.** That covers sign-up, usernames, the 16+ rule,
+  moderation and recovery.
+- **Each person owns theirs.** The keys that speak for them are made and kept on their devices.
+  The site stores an encrypted copy of each account key, sealed to the account's own keyring,
+  which the site can't open or use. Commonveil never signs for anyone.
+- **Secure Net carries what they send** through each site's inbox and outbox, end-to-end
+  encrypted and quantum-resistant; public posts are signed rather than encrypted. That's the
+  protocol's aim: chats, group chats, posts and anything else, between any Secure Net sites. In
+  Commonveil today, the Secure Net layer is experimental and off unless an operator turns it on,
+  and it carries direct messages within one site only. Delivery between sites isn't available yet
+  (see [SECURE_NET_LAYER.md](SECURE_NET_LAYER.md)).
+
+Commonveil uses Secure Net's standard identity (`secure-net/standard`). Version 1 actor documents
+are in use today. Version 2, with identity logs and recovery keys (draft SNIP-0013), is in an open
+pull request. Other platforms can use the same standard identity, or register their own kind
+under SNIP-0014.
+
 ## Private communication between two different applications
 
 1. The sender's app independently verifies the recipient's Secure Net actor

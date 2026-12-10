@@ -8,12 +8,14 @@ license = "AGPL-3.0-only"
 repository = "https://github.com/Comutability/commonveil-rebuild"
 rust-version = "1.88"
 
-# Secure Net 0.8.0 (merge of its pull request #20): experimental SNIP-0007 transfer *draft*
-# primitives, not standards-approved or security-reviewed; staging stays off by default.
+# Secure Net 0.9.0 at main f1463d7 (its pull requests #29 to #32): experimental SNIP-0007 transfer
+# *draft* primitives, not standards-approved or security-reviewed; staging stays off by default.
+# #29 moved OpenMLS's basic credential to ed25519-dalek 3, so curve25519-dalek 4 (RUSTSEC-2026-0620)
+# is no longer built.
 # The server and the client core both use it from here, and the OpenMLS copies below come from the
 # same commit, always. The Secure Net workflow (.github/workflows/secure-net.yml) moves them together.
 [workspace.dependencies]
-secure-net-core = { git = "https://github.com/Comutability/secure-net", rev = "6901da8ccb347a94ce97da8e66334f71ae9ad5fe" }
+secure-net-core = { git = "https://github.com/Comutability/secure-net", rev = "f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2" }
 
 # The client core as WebAssembly: small rather than fast to build. The server keeps the release profile.
 [profile.wasm]
@@ -24,8 +26,10 @@ codegen-units = 1
 panic = "abort"
 strip = true
 
-# Secure Net's OpenMLS copies (one added ciphersuite; see its rust/vendor/*/SECURE_NET_PATCH.md),
+# Secure Net's OpenMLS copies (one added ciphersuite, and Dalek 3 for credentials; see its
+# rust/vendor/*/SECURE_NET_PATCH.md),
 # from the same release: a dependency's own [patch] doesn't carry over.
 [patch.crates-io]
-openmls_traits = { git = "https://github.com/Comutability/secure-net", rev = "6901da8ccb347a94ce97da8e66334f71ae9ad5fe" }
-openmls_rust_crypto = { git = "https://github.com/Comutability/secure-net", rev = "6901da8ccb347a94ce97da8e66334f71ae9ad5fe" }
+openmls_traits = { git = "https://github.com/Comutability/secure-net", rev = "f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2" }
+openmls_rust_crypto = { git = "https://github.com/Comutability/secure-net", rev = "f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2" }
+openmls_basic_credential = { git = "https://github.com/Comutability/secure-net", rev = "f1463d7ad66db4a0580504bfaa4a4eab0ebcc9b2" }

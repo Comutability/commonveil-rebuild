@@ -5,12 +5,51 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
-## [0.24.29](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.29): Earlier automated code review
+## [0.24.40](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.40): Earlier automated code review
 
-_2026-12-01_
+_2026-12-10_
 
 - Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.
 - No changes to application functionality or security checks.
+- A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run.
+
+## [0.24.34](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.34): Security update for the JSON library
+
+_2026-12-10_
+
+- Updates serde_json, the library the Rust server uses to read JSON, from 1.0.154 to 1.0.157. This fixes three published weaknesses (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).
+- The most serious one let a request with very deeply nested JSON crash the server by overflowing its stack. Updating closes it.
+- No other change to the app.
+
+## [0.24.33](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.33): Close the proposal sync panel without stopping synchronisation
+
+_2026-12-05_
+
+- Community admins can close the Secure Net proposals panel using its X button, even while synchronisation is running. Closing the panel only changes what is shown; it does not skip proposals, stop scheduled checks or cancel queued retries.
+- The panel stays closed on the same browser and account, including after a refresh. It opens again when a fresh GitHub snapshot contains a previously unseen SNIP number, not when the same proposals are checked again or their status changes.
+
+## [0.24.32](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.32): Documentation brought up to date
+
+_2026-12-04_
+
+- The README now explains how Commonveil and Secure Net fit together: Commonveil runs the identities on its sites, people own them (their keys stay on their devices), and Secure Net carries what they send to other sites, end to end encrypted and quantum-resistant.
+- Every document in the repository is now listed, with what is live and what is still experimental.
+- No change to the app.
+- The Secure Net integration guide now says plainly that sites keep a sealed copy of each account key that they can't open, and that the Secure Net layer carries direct messages within one site only for now.
+
+## [0.24.31](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.31): Follows Secure Net 0.9.0
+
+_2026-12-04_
+
+- Moved to Secure Net 0.9.0. It adds early, experimental code for signing in to other sites with your Secure Net identity and for sites choosing what they show from each other. Commonveil doesn't use it yet, so nothing changes in how Commonveil works.
+- Existing messages stay readable.
+
+## [0.24.30](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.30): Secure Net update removes the older Dalek dependency
+
+_2026-12-04_
+
+- Moved to the latest Secure Net code. Its group-messaging library now uses the newer, fixed Dalek signature library, and so does Commonveil's own server, so the older Dalek version with a known security advisory is no longer built at all.
+- The temporary build setting that worked around that advisory is removed. Nothing changes in how Commonveil works or what it sends, and existing messages stay readable. This change still needs a person's security review before release.
 
 ## [0.24.28](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.28): Security fix for build-time file matching
 
