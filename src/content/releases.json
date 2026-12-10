@@ -2,7 +2,7 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
-      "version": "0.24.35",
+      "version": "0.24.41",
       "date": "2026-12-05",
       "title": "Self-hosted sites start using Secure Net's Rust encryption code in the browser",
       "commit": null,
@@ -12,6 +12,17 @@
         "The Docker image builds that code from the same Secure Net release as its server. If a browser can't load it, the app says so instead of starting without it.",
         "Self-hosted sites' security policy now allows the page to compile WebAssembly ('wasm-unsafe-eval'). It doesn't allow JavaScript eval.",
         "Nothing changes on commonveil.online yet: it keeps the JavaScript copy until it moves to the Rust server."
+      ]
+    },
+    {
+      "version": "0.24.35",
+      "date": "2026-12-10",
+      "title": "Earlier automated code review",
+      "commit": "8acbf2e2c5c27646090fcbae12f67822926ef8e5",
+      "notes": [
+        "Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.",
+        "No changes to application functionality or security checks.",
+        "A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run."
       ]
     },
     {

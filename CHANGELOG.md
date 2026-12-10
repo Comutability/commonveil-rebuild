@@ -5,7 +5,7 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
-## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Self-hosted sites start using Secure Net's Rust encryption code in the browser
+## [0.24.41](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.41): Self-hosted sites start using Secure Net's Rust encryption code in the browser
 
 _2026-12-05_
 
@@ -14,6 +14,14 @@ _2026-12-05_
 - The Docker image builds that code from the same Secure Net release as its server. If a browser can't load it, the app says so instead of starting without it.
 - Self-hosted sites' security policy now allows the page to compile WebAssembly ('wasm-unsafe-eval'). It doesn't allow JavaScript eval.
 - Nothing changes on commonveil.online yet: it keeps the JavaScript copy until it moves to the Rust server.
+
+## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Earlier automated code review
+
+_2026-12-10_
+
+- Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.
+- No changes to application functionality or security checks.
+- A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run.
 
 ## [0.24.34](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.34): Security update for the JSON library
 
