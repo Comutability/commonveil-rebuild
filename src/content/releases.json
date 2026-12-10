@@ -2,10 +2,21 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.35",
+      "date": "2026-12-10",
+      "title": "Earlier automated code review",
+      "commit": null,
+      "notes": [
+        "Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.",
+        "No changes to application functionality or security checks.",
+        "A test of quiet hours for notifications now uses a fixed clock, so it no longer passes or fails depending on the time of day the checks run."
+      ]
+    },
+    {
       "version": "0.24.34",
       "date": "2026-12-10",
       "title": "Security update for the JSON library",
-      "commit": null,
+      "commit": "b42414bf9657faeb67193773af65d026464343d4",
       "notes": [
         "Updates serde_json, the library the Rust server uses to read JSON, from 1.0.154 to 1.0.157. This fixes three published weaknesses (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).",
         "The most serious one let a request with very deeply nested JSON crash the server by overflowing its stack. Updating closes it.",
