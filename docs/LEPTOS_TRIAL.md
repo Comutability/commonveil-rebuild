@@ -59,7 +59,7 @@ First run (CI, 10 December 2026, Chromium on GitHub's Linux runner, the demo pag
 
 What the numbers say:
 
-- About 72 KB of the 78.6 KB is Leptos and Rust's runtime, paid once. More screens would add less each, but the first one costs about an eighth of today's whole React app.
+- Most of the 78.6 KB is probably Leptos and Rust's runtime, paid once, so more screens would add less each (assumed, not yet measured: a second screen would show it). Even so, the first one costs about an eighth of today's whole React app.
 - The bigger finding is on the React side: the app ships as **one 584 KB file**, with no splitting by page. Splitting the React app by route would cut what a first visit downloads without changing framework. That is worth doing whatever is decided about Leptos.
 - 62 ms to show the section is fast, but it's a demo page; inside the app, the comparison that matters is with React already loaded, where the Leptos screen would be an extra download.
 
@@ -79,7 +79,7 @@ What the numbers say:
 Proposed, for Michael to decide:
 
 - Keep React for the interface for now. Leptos matched every feature and passed axe, but it adds a
-  second runtime (about 72 KB) without a clear gain while React is still loaded.
+  second runtime (most of 78.6 KB) without a clear gain while React is still loaded.
 - Split the React build by route first: it's the size win the trial uncovered, at no framework cost.
 - Revisit Leptos (task 88) once the hosted site runs on the Rust server, if sharing code between
   the interface and the Rust core starts to matter more than the larger pool of people who can
