@@ -1,0 +1,10 @@
+/home/claude/commonveil-rebuild/rust/trials/leptos-lock/target/debug/deps/quote_use_macros-5ca3236edbc08293.d: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/use_parser.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude/core.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude/std.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude/2021.rs
+
+/home/claude/commonveil-rebuild/rust/trials/leptos-lock/target/debug/deps/libquote_use_macros-5ca3236edbc08293.so: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/use_parser.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude/core.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude/std.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude/2021.rs
+
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/lib.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/use_parser.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude/core.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude/std.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-use-macros-0.9.0/src/prelude/2021.rs:

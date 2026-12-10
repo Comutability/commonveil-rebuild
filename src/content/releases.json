@@ -2,7 +2,7 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
-      "version": "0.24.36",
+      "version": "0.24.43",
       "date": "2026-12-10",
       "title": "The experimental Secure Net relay says which features it supports, and checks other sites do too",
       "commit": null,
@@ -10,6 +10,17 @@
         "The experimental Secure Net relay's site document now lists the protocol features it really implements: actor documents, prekey bundles, delivery, the sealed relay and hybrid post-quantum signatures. It still says it isn't a conformant production service.",
         "When an operator trusts another site, they now include the features from that site's document. The relay records the ones both sites share and won't exchange messages with a site unless both support everything delivery needs.",
         "Sites trusted on the relay before this release need to be trusted again, with their features, before messages flow to or from them. The relay stays experimental and off unless an operator turns it on."
+      ]
+    },
+    {
+      "version": "0.24.38",
+      "date": "2026-12-10",
+      "title": "A plan for moving commonveil.online onto its own server",
+      "commit": "7964ba297a38ae885e6f04f5dfa3962816b854e2",
+      "notes": [
+        "Nothing changes for you yet. This release adds a written plan (docs/HOSTING_MOVE.md) for moving commonveil.online off the Base44 platform and onto the same Rust server self-hosted sites run.",
+        "The new server reads the same records, so accounts, passwords, passkeys, messages and servers carry over. The exception is accounts that still sign in with an email only: before the move, they'll be asked to set a password or add a passkey, and the move waits until every one has.",
+        "It will run on a small server in the UK or EU, with notice in the app a week before and on the day. The date isn't set yet."
       ]
     },
     {

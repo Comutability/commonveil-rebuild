@@ -5,13 +5,21 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
-## [0.24.36](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.36): The experimental Secure Net relay says which features it supports, and checks other sites do too
+## [0.24.43](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.43): The experimental Secure Net relay says which features it supports, and checks other sites do too
 
 _2026-12-10_
 
 - The experimental Secure Net relay's site document now lists the protocol features it really implements: actor documents, prekey bundles, delivery, the sealed relay and hybrid post-quantum signatures. It still says it isn't a conformant production service.
 - When an operator trusts another site, they now include the features from that site's document. The relay records the ones both sites share and won't exchange messages with a site unless both support everything delivery needs.
 - Sites trusted on the relay before this release need to be trusted again, with their features, before messages flow to or from them. The relay stays experimental and off unless an operator turns it on.
+
+## [0.24.38](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.38): A plan for moving commonveil.online onto its own server
+
+_2026-12-10_
+
+- Nothing changes for you yet. This release adds a written plan (docs/HOSTING_MOVE.md) for moving commonveil.online off the Base44 platform and onto the same Rust server self-hosted sites run.
+- The new server reads the same records, so accounts, passwords, passkeys, messages and servers carry over. The exception is accounts that still sign in with an email only: before the move, they'll be asked to set a password or add a passkey, and the move waits until every one has.
+- It will run on a small server in the UK or EU, with notice in the app a week before and on the day. The date isn't set yet.
 
 ## [0.24.35](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.35): Earlier automated code review
 
