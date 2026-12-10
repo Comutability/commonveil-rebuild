@@ -2,7 +2,7 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
-      "version": "0.24.34",
+      "version": "0.24.35",
       "date": "2026-12-05",
       "title": "Self-hosted sites start using Secure Net's Rust encryption code in the browser",
       "commit": null,
@@ -11,6 +11,17 @@
         "The Docker image builds that code from the same Secure Net release as its server. If a browser can't load it, the app says so instead of starting without it.",
         "Self-hosted sites' security policy now allows the page to compile WebAssembly ('wasm-unsafe-eval'). It doesn't allow JavaScript eval.",
         "Nothing changes on commonveil.online yet: it keeps the JavaScript copy until it moves to the Rust server."
+      ]
+    },
+    {
+      "version": "0.24.34",
+      "date": "2026-12-10",
+      "title": "Security update for the JSON library",
+      "commit": "b42414bf9657faeb67193773af65d026464343d4",
+      "notes": [
+        "Updates serde_json, the library the Rust server uses to read JSON, from 1.0.154 to 1.0.157. This fixes three published weaknesses (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).",
+        "The most serious one let a request with very deeply nested JSON crash the server by overflowing its stack. Updating closes it.",
+        "No other change to the app."
       ]
     },
     {
