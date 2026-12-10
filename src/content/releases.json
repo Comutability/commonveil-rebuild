@@ -2,10 +2,22 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.42",
+      "date": "2026-12-10",
+      "title": "Faster first visits: the app loads only when you open it",
+      "commit": null,
+      "notes": [
+        "The public site no longer downloads the whole app. Opening the home page or Help now downloads about 318 KB (compressed) instead of about 584 KB.",
+        "The app itself (conversations, servers, settings, admin) downloads the first time you open it, as one file, so moving between its screens doesn't wait again. Sign-in pages and invite pages load on their own too.",
+        "If a page that was open across a new release asks for a file that's gone, it reloads once to pick up the new release instead of showing an error.",
+        "Installed and offline use works as before: if you're signed in, the app is fetched in the background once the page is idle, so it still opens offline later."
+      ]
+    },
+    {
       "version": "0.24.35",
       "date": "2026-12-10",
       "title": "Earlier automated code review",
-      "commit": null,
+      "commit": "8acbf2e2c5c27646090fcbae12f67822926ef8e5",
       "notes": [
         "Enabled automatic reviews of draft pull requests so potential problems can be identified earlier in development.",
         "No changes to application functionality or security checks.",

@@ -1,4 +1,5 @@
-import React from "react";
+import React, { Suspense } from "react";
+import { lazyPage } from "@/lib/lazyPage";
 import { Toaster } from "@/components/ui/toaster";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClientInstance } from "@/lib/query-client";
@@ -20,24 +21,25 @@ import ReportSecurityIssue from "@/pages/site/ReportSecurityIssue";
 import Search from "@/pages/site/Search";
 import { HelpArticle, HelpGuide, HelpIndex } from "@/pages/site/Help";
 import NotFound from "@/pages/site/NotFound";
-import Login from "@/pages/Login";
-import Register from "@/pages/Register";
-import ForgotPassword from "@/pages/ForgotPassword";
-import ResetPassword from "@/pages/ResetPassword";
-import InviteLanding from "@/pages/site/InviteLanding";
+const Login = lazyPage(() => import("@/pages/Login"));
+const Register = lazyPage(() => import("@/pages/Register"));
+const ForgotPassword = lazyPage(() => import("@/pages/ForgotPassword"));
+const ResetPassword = lazyPage(() => import("@/pages/ResetPassword"));
+const InviteLanding = lazyPage(() => import("@/pages/site/InviteLanding"));
 import EventInvite from "@/pages/site/EventInvite";
 import PublicProfile from "@/pages/site/PublicProfile";
 import Terms from "@/pages/site/Terms";
 import SiteRules from "@/pages/site/SiteRules";
-import AppRoot from "@/pages/app/AppRoot";
-import AppHome from "@/pages/app/Home";
-import ServerView from "@/pages/app/ServerView";
-import EventAnswer from "@/pages/app/EventAnswer";
-import ServerSettings from "@/pages/app/ServerSettings";
-import Discover from "@/pages/app/Discover";
-import JoinInvite from "@/pages/app/JoinInvite";
-import UserSettings from "@/pages/app/UserSettings";
-import Admin from "@/pages/app/Admin";
+const appPages = () => import("@/pages/app/appPages");
+const AppRoot = lazyPage(() => appPages().then((m) => ({ default: m.AppRoot })));
+const AppHome = lazyPage(() => appPages().then((m) => ({ default: m.AppHome })));
+const ServerView = lazyPage(() => appPages().then((m) => ({ default: m.ServerView })));
+const EventAnswer = lazyPage(() => appPages().then((m) => ({ default: m.EventAnswer })));
+const ServerSettings = lazyPage(() => appPages().then((m) => ({ default: m.ServerSettings })));
+const Discover = lazyPage(() => appPages().then((m) => ({ default: m.Discover })));
+const JoinInvite = lazyPage(() => appPages().then((m) => ({ default: m.JoinInvite })));
+const UserSettings = lazyPage(() => appPages().then((m) => ({ default: m.UserSettings })));
+const Admin = lazyPage(() => appPages().then((m) => ({ default: m.Admin })));
 
 function RedirectToLogin() {
   const location = useLocation();
@@ -45,11 +47,24 @@ function RedirectToLogin() {
 }
 
 function AppRoutes() {
-  const { isLoadingAuth, isLoadingPublicSettings, authError } = useAuth();
+  const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated } = useAuth();
+  // Someone signed in will open the app, so fetch it once the page is idle. The service worker
+  // then keeps it, so the app still opens offline after a visit that only saw the public site.
+  React.useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const fetchApp = () => appPages().catch(() => {});
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(fetchApp, { timeout: 5000 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(fetchApp, 2000);
+    return () => window.clearTimeout(id);
+  }, [isAuthenticated]);
   if (isLoadingPublicSettings || isLoadingAuth) return <FullScreenLoading />;
   if (authError?.type === "user_not_registered") return <UserNotRegisteredError />;
 
   return (
+    <Suspense fallback={<FullScreenLoading />}>
     <Routes>
       <Route element={<SiteLayout />}>
         <Route index element={<Home />} />
@@ -97,6 +112,7 @@ function AppRoutes() {
         <Route path="admin" element={<Admin />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }
 
