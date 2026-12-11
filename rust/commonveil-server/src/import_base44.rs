@@ -35,6 +35,9 @@ const STANDARD_FIELDS: [&str; 5] = [
     "created_by_id",
 ];
 
+/// Fields Base44 adds to every User record itself, so the User schema doesn't list them.
+const BUILT_IN_USER_FIELDS: [&str; 2] = ["email", "full_name"];
+
 /// Record fields that hold a file reference, by entity.
 const FILE_FIELDS: [(&str, &str); 1] = [("Attachment", "file_uri")];
 
@@ -113,6 +116,26 @@ pub struct Report {
     pub unknown: Vec<String>,
 }
 
+/// The hex SHA-256 of a file, read a piece at a time.
+fn hash_file(path: &Path) -> Result<String, String> {
+    use std::io::Read;
+    let hash = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    let mut f =
+        std::fs::File::open(path).map_err(|e| format!("The file {hash} is missing: {e}"))?;
+    let mut h = Sha256::new();
+    let mut buf = vec![0u8; 64 * 1024];
+    loop {
+        let n = f
+            .read(&mut buf)
+            .map_err(|e| format!("Couldn't read the file {hash}: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        h.update(&buf[..n]);
+    }
+    Ok(hex(&h.finalize()))
+}
+
 fn read_json(path: &Path) -> Result<Value, String> {
     let text = std::fs::read_to_string(path)
         .map_err(|e| format!("Couldn't read {}: {e}", path.display()))?;
@@ -137,22 +160,22 @@ pub fn run(store: &Store, files: &FileStore, dir: &Path) -> Result<Report, Strin
     };
 
     // Every file is read and checked before anything is written.
-    let mut file_bytes: BTreeMap<String, Vec<u8>> = BTreeMap::new();
+    // Every file is checked before anything is written, a piece at a time so a large export
+    // doesn't have to fit in memory; each is read and checked again as it's stored.
+    let mut file_hashes: BTreeSet<String> = BTreeSet::new();
     for hash in file_map.values() {
         if hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(format!("files.json has a bad hash: {hash}"));
         }
-        if file_bytes.contains_key(hash) {
+        if file_hashes.contains(hash) {
             continue;
         }
-        let bytes = std::fs::read(dir.join("files").join(hash))
-            .map_err(|e| format!("The file {hash} is missing: {e}"))?;
-        if hex(&Sha256::digest(&bytes)) != *hash {
+        if hash_file(&dir.join("files").join(hash))? != *hash {
             return Err(format!(
                 "The file {hash} doesn't match its hash: it changed after the export."
             ));
         }
-        file_bytes.insert(hash.clone(), bytes);
+        file_hashes.insert(hash.clone());
     }
     let file_hash = |uri: &str| file_map.get(uri).cloned();
 
@@ -167,10 +190,6 @@ pub fn run(store: &Store, files: &FileStore, dir: &Path) -> Result<Report, Strin
         .collect();
     names.sort();
     for entity in names {
-        let Some(schema) = store.schemas.get(&entity) else {
-            report.unknown.push(entity);
-            continue;
-        };
         let records = match read_json(&dir.join(format!("{entity}.json")))? {
             Value::Array(a) => a,
             _ => return Err(format!("{entity}.json should be a list of records")),
@@ -187,6 +206,11 @@ pub fn run(store: &Store, files: &FileStore, dir: &Path) -> Result<Report, Strin
         if expected["hash"].as_str() != Some(got.as_str()) {
             return Err(format!("{entity}: the records don't match the export's hash. Export again rather than import a changed copy."));
         }
+        // An entity this server has no schema for is checked like the rest, then left out.
+        let Some(schema) = store.schemas.get(&entity) else {
+            report.unknown.push(entity);
+            continue;
+        };
         let allowed: BTreeSet<&str> = schema["properties"]
             .as_object()
             .map(|p| p.keys().map(String::as_str).collect())
@@ -198,7 +222,10 @@ pub fn run(store: &Store, files: &FileStore, dir: &Path) -> Result<Report, Strin
             };
             let mut out = Map::new();
             for (k, v) in fields {
-                if allowed.contains(k.as_str()) || STANDARD_FIELDS.contains(&k.as_str()) {
+                if allowed.contains(k.as_str())
+                    || STANDARD_FIELDS.contains(&k.as_str())
+                    || (entity == "User" && BUILT_IN_USER_FIELDS.contains(&k.as_str()))
+                {
                     out.insert(k.clone(), v.clone());
                 } else {
                     report
@@ -240,19 +267,32 @@ pub fn run(store: &Store, files: &FileStore, dir: &Path) -> Result<Report, Strin
 
     // Now write, in one database transaction: if a record is refused, no record is kept. (Files
     // stored before that stay on disk, unreferenced; the site is new, so it can simply be removed.)
-    // The command exits afterwards, so the store's in-memory copy never outlives a rollback.
+    // After a rollback the store forgets what it had read into memory, so it can't show records
+    // the database no longer has.
     store
         .with_db(|db| db.execute_batch("BEGIN"))
         .map_err(|e| e.to_string())?;
-    let written = write_all(store, files, &file_bytes, &file_map, prepared, &mut report);
+    let written = write_all(
+        store,
+        files,
+        dir,
+        &file_hashes,
+        &file_map,
+        prepared,
+        &mut report,
+    );
     let end = if written.is_ok() {
         "COMMIT"
     } else {
         "ROLLBACK"
     };
-    store
+    let ended = store
         .with_db(|db| db.execute_batch(end))
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| e.to_string());
+    if written.is_err() || ended.is_err() {
+        store.forget_cached();
+    }
+    ended?;
     written?;
     Ok(report)
 }
@@ -260,15 +300,24 @@ pub fn run(store: &Store, files: &FileStore, dir: &Path) -> Result<Report, Strin
 fn write_all(
     store: &Store,
     files: &FileStore,
-    file_bytes: &BTreeMap<String, Vec<u8>>,
+    dir: &Path,
+    file_hashes: &BTreeSet<String>,
     file_map: &BTreeMap<String, String>,
     prepared: Vec<(String, Vec<Value>)>,
     report: &mut Report,
 ) -> Result<(), String> {
     let mut stored_uri: BTreeMap<String, String> = BTreeMap::new();
-    for (hash, bytes) in file_bytes {
+    for hash in file_hashes {
+        // One file in memory at a time, checked again in case it changed since the first check.
+        let bytes = std::fs::read(dir.join("files").join(hash))
+            .map_err(|e| format!("The file {hash} is missing: {e}"))?;
+        if hex(&Sha256::digest(&bytes)) != *hash {
+            return Err(format!(
+                "The file {hash} changed during the import. Nothing was kept: export again."
+            ));
+        }
         let uri = files
-            .upload(bytes)
+            .upload(&bytes)
             .map_err(|e| format!("Couldn't store a file: {e}"))?;
         stored_uri.insert(hash.clone(), uri);
         report.files += 1;

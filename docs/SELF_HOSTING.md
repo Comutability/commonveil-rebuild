@@ -248,8 +248,16 @@ they can keep talking to people who stay.
 `commonveil-server import-base44 <folder>` is different: it's for moving **the whole** hosted site
 onto its own server under the same address, as planned for commonveil.online
 (`docs/HOSTING_MOVE.md`), not for one person moving. It only runs on a new, empty site, and checks
-every record and file against the export's counts and hashes before writing anything. The export
-side doesn't exist yet.
+every record and file against the export's counts and hashes before writing anything. Run it with
+the server stopped, against the same data volume, then start the server again: a running server
+keeps the accounts it has already read in memory and wouldn't see the imported ones until it
+restarts.
+
+```sh
+docker compose stop app
+docker compose run --rm -v /path/to/export:/export:ro app commonveil-server import-base44 /export
+docker compose start app
+```
 
 ## Troubleshooting
 

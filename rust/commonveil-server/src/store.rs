@@ -460,6 +460,12 @@ impl Store {
     /// Raw access to the database, for the federation tables kept beside the records
     /// (server/federation). Never call this from a write or remove hook: those run while the
     /// store is locked.
+    /// Drop every table read into memory, so the next read loads it from the database again.
+    /// For after a rolled-back transaction, whose writes the cache would otherwise still show.
+    pub fn forget_cached(&self) {
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).tables.clear();
+    }
+
     pub fn with_db<R>(&self, f: impl FnOnce(&Connection) -> R) -> R {
         let inner = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         f(&inner.db)

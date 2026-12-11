@@ -26,6 +26,10 @@
       "type": "number",
       "description": "Wrong passwords in a row."
     },
+    "security_epoch": {
+      "type": "number",
+      "description": "Raised when the password changes or every session is signed out; sessions from an earlier epoch stop working."
+    },
     "failed_at": {
       "type": "string"
     },

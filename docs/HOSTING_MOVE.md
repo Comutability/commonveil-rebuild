@@ -98,7 +98,8 @@ Before the rehearsal, and again before the switch:
 
 1. Install a new server with `deploy/install.sh` on a temporary name (for example
    `move-test.commonveil.online`, with its own DNS record).
-2. Export from Base44 and import. Compare the counts and hashes.
+2. Export from Base44. Stop the new server, import into its data volume, start it again, then
+   compare the counts and hashes. (A running server keeps the accounts it has read in memory.)
 3. Check: an email-only account that set a password in step 1b signs in with its username and
    password, and one that didn't is refused with `SIGN_IN_REQUIRED`. Also check that a session
    started on Base44 before the copy still works on the new server and can set a password, both
@@ -121,7 +122,7 @@ Before the rehearsal, and again before the switch:
 ### 4. The switch
 
 1. Turn on the site-wide read-only switch on the Base44 site.
-2. Final export, import, compare counts and hashes.
+2. Final export. Stop the new server, import, start it again, and compare counts and hashes.
 3. Point DNS at the new server; Caddy gets the HTTPS certificates.
 4. Check sign-in (including passkeys), messages, push and federation, as in the rehearsal.
 5. Announce that it's done.

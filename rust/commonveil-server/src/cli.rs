@@ -149,10 +149,11 @@ fn import_base44(config: &Config, folder: &str) -> i32 {
     let entities = std::env::var("ENTITIES_DIR")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|_| crate::config::app_root().join("base44/entities"));
-    let store = match crate::store::Store::open(
-        config.db_file.to_str().unwrap_or(":memory:"),
-        crate::store::load_schemas(&entities),
-    ) {
+    // Never fall back to an in-memory database here: the import would report success and keep nothing.
+    let Some(db_file) = config.db_file.to_str() else {
+        return fail("The data directory's path must be valid UTF-8 to import into it.");
+    };
+    let store = match crate::store::Store::open(db_file, crate::store::load_schemas(&entities)) {
         Ok(s) => s,
         Err(e) => return fail(&format!("Couldn't open the database: {e}")),
     };

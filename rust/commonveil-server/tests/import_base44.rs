@@ -224,3 +224,75 @@ fn a_record_that_cant_be_stored_rolls_back_the_rest() {
     assert!(app.store.get("CvAccount", "acct0000001").is_err());
     assert!(app.store.get("Attachment", "att00000001").is_err());
 }
+
+#[test]
+fn after_a_rollback_the_same_store_shows_nothing_and_can_import_again() {
+    let site = tempfile::tempdir().unwrap();
+    let app = app(site.path());
+    let bad = tempfile::tempdir().unwrap();
+    let mut recs = records();
+    let dup = recs[0].1[0].clone();
+    recs[0].1.push(dup);
+    export(bad.path(), &recs, PART);
+    assert!(run(&app.store, &app.files, bad.path()).is_err());
+    assert!(
+        app.store.get("CvAccount", "acct0000001").is_err(),
+        "not left in memory"
+    );
+    // A good export then goes in, through the same store.
+    let good = tempfile::tempdir().unwrap();
+    export(good.path(), &records(), PART);
+    run(&app.store, &app.files, good.path()).unwrap();
+    assert!(app.store.get("CvAccount", "acct0000001").is_ok());
+}
+
+#[test]
+fn accounts_keep_their_security_epoch_and_users_their_email() {
+    let site = tempfile::tempdir().unwrap();
+    let app = app(site.path());
+    let out = tempfile::tempdir().unwrap();
+    let mut recs = records();
+    recs[0].1[0]["security_epoch"] = json!(1);
+    recs.push((
+        "User",
+        vec![json!({ "id": "user0000001", "created_date": "2026-10-01T09:00:00.000000", "updated_date": "2026-10-01T09:00:00.000000", "email": "alice@example.test", "full_name": "Alice", "role": "user" })],
+    ));
+    export(out.path(), &recs, PART);
+    let report = run(&app.store, &app.files, out.path()).unwrap();
+    assert!(!report
+        .dropped
+        .get("CvAccount")
+        .is_some_and(|d| d.contains("security_epoch")));
+    assert!(!report.dropped.contains_key("User"), "{:?}", report.dropped);
+    let user = app.store.get("User", "user0000001").unwrap();
+    assert_eq!(user["email"], "alice@example.test");
+    assert_eq!(user["full_name"], "Alice");
+    // A session from before the password change (epoch 0) no longer counts.
+    assert_eq!(
+        commonveil_server::sessions::security_epoch(&app.store, "user0000001"),
+        1
+    );
+}
+
+#[test]
+fn an_entity_this_server_doesnt_know_is_still_checked() {
+    let site = tempfile::tempdir().unwrap();
+    let app = app(site.path());
+    let out = tempfile::tempdir().unwrap();
+    let mut recs = records();
+    recs.push((
+        "NotAnEntity",
+        vec![json!({ "id": "x1" }), json!({ "id": "x2" })],
+    ));
+    export(out.path(), &recs, PART);
+    // Truncated after the export: refused, even though it wouldn't be imported.
+    std::fs::write(out.path().join("NotAnEntity.json"), r#"[{"id":"x1"}]"#).unwrap();
+    assert!(run(&app.store, &app.files, out.path())
+        .unwrap_err()
+        .contains("NotAnEntity"));
+    // Intact: left out and listed.
+    let out = tempfile::tempdir().unwrap();
+    export(out.path(), &recs, PART);
+    let report = run(&app.store, &app.files, out.path()).unwrap();
+    assert_eq!(report.unknown, vec!["NotAnEntity".to_string()]);
+}
