@@ -13,7 +13,8 @@ Start with `README.md` for local setup, environment variables, and publish workf
 
 - Work on a branch and open a pull request. Never push to `main`, and never publish, deploy or
   checkpoint the Base44 app from anything that isn't merged into `main`.
-- A pull request is merged only when CI passes and it has been reviewed. A change to sign-in, keys,
+- A pull request is merged only when CI passes and it has been reviewed, by a person or by a
+  separate AI agent that didn't write the change and hasn't seen it being written. A change to sign-in, keys,
   encryption, federation, notifications, permissions, the Docker setup or the update path also needs
   a qualified person's security review before it's merged.
 - Every change is a release, with its own version number (below). Never change what a version
@@ -60,7 +61,7 @@ Every update to the project is a release. Never ship an update without one:
 1. Add the release at the top of `src/content/releases.json` (version, date, title, plain-language notes for people who use Commonveil) and set the same `version` in `package.json`.
 2. Run `npm run release` to rewrite `CHANGELOG.md`, then `npm run verify`.
 3. Keep the Docker deployment in step with the release, every time: the `Dockerfile` builds the site (Node.js) and the Rust server, and its runtime stage must copy everything the server reads at run time (today `package.json`, `base44/entities` and the built site); `deploy/docker-compose.yml` and `deploy/.env.example` must offer any new setting, `deploy/install.sh` must still set up a working site, and `docs/SELF_HOSTING.md` must describe it. Set the same version in `rust/commonveil-server/Cargo.toml`, `rust/commonveil-updater/Cargo.toml` and `rust/commonveil-client/Cargo.toml`. Build both images (`docker build -t commonveil:test .` and `docker build -t commonveil-updater:test -f updater/Dockerfile .`) and run them before tagging (the `images` check does this for every pull request).
-4. Commit, push, then `node scripts/release.mjs --tag` and `git push origin --tags`. The tag's workflow makes the GitHub release and publishes `ghcr.io/comutability/commonveil:<version>` (and `:latest`), which self-hosted sites are offered as an update.
+4. Commit and push, and once the pull request is merged, release it with the **Tag and release** button (Actions, "Tag and release", Run workflow). It tags main's version and starts the Release workflow. If a terminal is easier, `node scripts/release.mjs --tag` and `git push origin --tags` do the same. The tag's workflow makes the GitHub release and publishes `ghcr.io/comutability/commonveil:<version>` (and `:latest`), which self-hosted sites are offered as an update.
 5. Every tagged commit must build on its own: the workflow builds the image from the tag.
 
 Both the Base44 site (`npm run build`) and the self-hosted site (`VITE_COMMONVEIL_BACKEND=selfhost npx vite build --outDir dist-selfhost`) are built from the same code. Features that only exist on self-hosted sites check `SELF_HOSTED` from `src/api/base44Client.js`.

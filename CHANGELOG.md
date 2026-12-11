@@ -15,6 +15,21 @@ _2026-12-04_
 - Nothing changes for Commonveil accounts, sign-in or existing messages. This change needs a person's security review before release.
 - Sites check each source of an identity's history on its own, so one hostile source can't make an identity unreadable. The draft also says how to recover after a stolen key: move the identity to new home sites, and give them your recovery before publishing it anywhere else.
 
+## [0.24.47](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.47): Releasing from a button, and a steadier test
+
+_2026-12-11_
+
+- Maintainers can now tag and release the version on main from GitHub (Actions, then "Tag and release") instead of pushing a tag from a terminal. It still only runs when someone presses it: a release is offered to self-hosted sites as an update, so a person decides when one ships.
+- Fixed a test of the update checker that sometimes failed for no real reason: its stand-in updater answered before reading the whole request. Nothing changes in the app.
+- Pull requests are now reviewed by a person or by a separate AI agent that didn't write the change, instead of CodeRabbit.
+
+## [0.24.44](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.44): A trial of Leptos for one Settings screen
+
+_2026-12-10_
+
+- The passcode lock from Settings has been rebuilt in Leptos, a Rust interface library, as a trial beside the React version. It isn't part of the app: nothing changes on commonveil.online or in the Docker image.
+- A separate check builds it, measures its size beside the React build, and tests it in a browser for accessibility and for turning the lock on, changing the passcode and the lock time (including a failed save), and turning it off. docs/LEPTOS_TRIAL.md has the comparison.
+
 ## [0.24.42](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.42): Faster first visits: the app loads only when you open it
 
 _2026-12-10_
