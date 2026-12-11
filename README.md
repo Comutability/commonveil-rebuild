@@ -142,7 +142,8 @@ Every update is a release, numbered from 0.1.0 (the rebuild) onwards:
 
 1. Add the release to the top of `src/content/releases.json` and set `version` in `package.json`.
 2. `npm run release` rewrites `CHANGELOG.md`; `npm test` fails if it's out of date.
-3. Commit and push, then `node scripts/release.mjs --tag` and `git push origin --tags`.
+3. Once it's merged, press **Tag and release** in GitHub Actions (or run `node scripts/release.mjs --tag`
+   and `git push origin --tags`).
 
 Pushing a tag runs `.github/workflows/release.yml`: it makes the GitHub release from the notes and
 publishes the Docker image (`ghcr.io/comutability/commonveil:<version>`, and `:latest`) that

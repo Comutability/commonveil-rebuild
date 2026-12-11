@@ -5,6 +5,14 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.47](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.47): Releasing from a button, and a steadier test
+
+_2026-12-11_
+
+- Maintainers can now tag and release the version on main from GitHub (Actions, then "Tag and release") instead of pushing a tag from a terminal. It still only runs when someone presses it: a release is offered to self-hosted sites as an update, so a person decides when one ships.
+- Fixed a test of the update checker that sometimes failed for no real reason: its stand-in updater answered before reading the whole request. Nothing changes in the app.
+- Pull requests are now reviewed by a person or by a separate AI agent that didn't write the change, instead of CodeRabbit.
+
 ## [0.24.44](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.44): A trial of Leptos for one Settings screen
 
 _2026-12-10_
