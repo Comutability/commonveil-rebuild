@@ -1,0 +1,70 @@
+# Leptos trial (docs/LEPTOS_TRIAL.md): builds the passcode-lock screen in Leptos, measures it
+# beside the React build, and checks it in Chromium with axe. It's a trial, not part of the app,
+# so it runs only when the trial or this workflow changes, or by hand.
+name: Leptos trial
+on:
+  pull_request:
+    paths: ["rust/trials/**", "scripts/trials/**", ".github/workflows/leptos-trial.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  leptos-trial:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust/trials/leptos-lock
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown --component clippy && rustup default stable
+      - name: Rules, and clippy on the screen
+        run: |
+          cargo test --locked
+          cargo clippy --locked --features native-check --all-targets -- -D warnings
+          cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
+      - name: Known vulnerabilities
+        run: |
+          cargo install --locked cargo-deny --version 0.22.1
+          cargo deny --config ../../../deny.toml check advisories
+      - name: wasm-bindgen and wasm-opt
+        run: |
+          version=$(awk '/name = "wasm-bindgen"/{getline; print $3}' Cargo.lock | tr -d '"')
+          cargo install --locked wasm-bindgen-cli --version "$version"
+          npm install --no-save --prefix "$RUNNER_TEMP/tools" binaryen@132.0.0
+      - name: Build
+        run: |
+          cargo build --locked --release --target wasm32-unknown-unknown
+          wasm-bindgen --target web --out-dir pkg target/wasm32-unknown-unknown/release/commonveil_leptos_trial.wasm
+          "$RUNNER_TEMP/tools/node_modules/.bin/wasm-opt" -Oz --enable-bulk-memory --enable-nontrapping-float-to-int -o pkg/opt.wasm pkg/commonveil_leptos_trial_bg.wasm
+          mv pkg/opt.wasm pkg/commonveil_leptos_trial_bg.wasm
+      - name: The React build, to compare
+        working-directory: .
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Sizes
+        working-directory: .
+        run: |
+          gz() { gzip -9 -c "$1" | wc -c; }
+          react_chunk=$(grep -l "Passcode lock" dist/assets/*.js | head -1)
+          react_total=0; for f in dist/assets/*.js; do react_total=$((react_total + $(gz "$f"))); done
+          {
+            echo "### Leptos trial: what a browser downloads"
+            echo "| What | Bytes | Gzipped |"
+            echo "| --- | --- | --- |"
+            for f in rust/trials/leptos-lock/pkg/*.wasm rust/trials/leptos-lock/pkg/*.js; do echo "| Leptos: $(basename "$f") | $(wc -c < "$f") | $(gz "$f") |"; done
+            echo "| React: the chunk with the passcode lock ($(basename "$react_chunk")) | $(wc -c < "$react_chunk") | $(gz "$react_chunk") |"
+            echo "| React: all JavaScript in the app build | | $react_total |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: In Chromium (timing, axe, keyboard, the whole flow)
+        working-directory: .
+        run: |
+          npm install --no-save playwright@1.65.2
+          npx playwright install --with-deps chromium
+          node scripts/trials/leptos-lock-check.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: leptos-trial
+          path: rust/trials/leptos-lock/pkg
+          retention-days: 30

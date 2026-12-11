@@ -90,6 +90,7 @@ still imports. The Rust server uses the current protocol from its repository, pi
 | [`docs/SERVERS_AND_VOICE.md`](docs/SERVERS_AND_VOICE.md) | Post-quantum keys, servers and voice calls, and platform notes. |
 | [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) | What is and isn't protected, against whom, and the known limitations. |
 | [`docs/REBUILD_REVIEW.md`](docs/REBUILD_REVIEW.md) | Why the app was rebuilt in October 2026, and the review findings fixed before launch. |
+| [`docs/LEPTOS_TRIAL.md`](docs/LEPTOS_TRIAL.md) | A trial, not part of the app: one Settings screen rebuilt in Leptos and compared with React. |
 | [`AGENTS.md`](AGENTS.md) | Rules for anyone (person or AI) changing this repository. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Every release since 0.1.0. |
 
@@ -141,7 +142,8 @@ Every update is a release, numbered from 0.1.0 (the rebuild) onwards:
 
 1. Add the release to the top of `src/content/releases.json` and set `version` in `package.json`.
 2. `npm run release` rewrites `CHANGELOG.md`; `npm test` fails if it's out of date.
-3. Commit and push, then `node scripts/release.mjs --tag` and `git push origin --tags`.
+3. Once it's merged, press **Tag and release** in GitHub Actions (or run `node scripts/release.mjs --tag`
+   and `git push origin --tags`).
 
 Pushing a tag runs `.github/workflows/release.yml`: it makes the GitHub release from the notes and
 publishes the Docker image (`ghcr.io/comutability/commonveil:<version>`, and `:latest`) that

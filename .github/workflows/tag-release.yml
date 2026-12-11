@@ -1,0 +1,74 @@
+# Tags the version on main and releases it, from a button: Actions > "Tag and release" > Run workflow.
+# It replaces pushing a tag from a terminal. It stays a button rather than running on every merge,
+# because a release is offered to self-hosted sites as an update: a person decides when one ships.
+#
+# What it does, each step only if the one before worked:
+#   1. reads the version in main's package.json and checks src/content/releases.json starts with it;
+#   2. refuses if that version's tag already exists (a version never changes meaning once shipped);
+#   3. tags main's newest commit vX.Y.Z (annotated, with the release title);
+#   4. starts the Release workflow for that tag. A tag pushed with the workflow's own token doesn't
+#      start other workflows by itself, so this step starts it explicitly.
+#
+# Release runs the tests before it builds anything. If they fail, the tag already exists, so this
+# button refuses to run again: fix main in a new version, or re-run Release for that tag (Actions,
+# "Release", Run workflow, with the tag) once the failure is understood.
+name: Tag and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Optional: the version you expect to release, for example 0.24.47. Leave empty to release whatever main says."
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: tag-release
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - name: Work out the version
+        id: v
+        env:
+          EXPECTED: ${{ github.event.inputs.version }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          top=$(node -p 'require("./src/content/releases.json").releases[0].version')
+          title=$(node -p 'require("./src/content/releases.json").releases[0].title')
+          if [ "$version" != "$top" ]; then
+            echo "::error::package.json says $version but the newest release note is $top."; exit 1
+          fi
+          if [ -n "$EXPECTED" ] && [ "$EXPECTED" != "$version" ]; then
+            echo "::error::You asked for $EXPECTED but main is at $version. Nothing was tagged."; exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::v$version is already tagged. Nothing was changed."; exit 1
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+      - name: Tag main
+        env:
+          TAG: ${{ steps.v.outputs.tag }}
+          TITLE: ${{ steps.v.outputs.title }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release ${TAG#v}: $TITLE"
+          git push origin "$TAG"
+      - name: Start the Release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+          MAIN: ${{ github.event.repository.default_branch }}
+        run: |
+          gh workflow run release.yml -R "$GITHUB_REPOSITORY" --ref "$MAIN" -f tag="$TAG"
+          echo "Tagged $TAG and started the Release workflow." >> "$GITHUB_STEP_SUMMARY"
