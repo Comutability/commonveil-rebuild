@@ -2,7 +2,7 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
-      "version": "0.24.46",
+      "version": "0.24.49",
       "date": "2026-12-10",
       "title": "An import command for moving a Base44-hosted site onto its own server",
       "commit": null,
@@ -10,6 +10,27 @@
         "Self-hosted servers have a new admin command, import-base44, which copies a Base44-hosted site's exported records and files into a new, empty site. It's the first piece of the plan for moving commonveil.online onto its own server.",
         "It refuses a site that already has accounts. Every count and hash is checked against the export before anything is written, and the records go in as one transaction, so a failed import leaves nothing behind. Records keep their ids and dates; fields the server doesn't know are left out and listed.",
         "Nothing changes for anyone using a site today. The export side and the move itself still need decisions first."
+      ]
+    },
+    {
+      "version": "0.24.47",
+      "date": "2026-12-11",
+      "title": "Releasing from a button, and a steadier test",
+      "commit": "8e1aa21c2504c89ddbfc2cfa8d069da4da5efbbc",
+      "notes": [
+        "Maintainers can now tag and release the version on main from GitHub (Actions, then \"Tag and release\") instead of pushing a tag from a terminal. It still only runs when someone presses it: a release is offered to self-hosted sites as an update, so a person decides when one ships.",
+        "Fixed a test of the update checker that sometimes failed for no real reason: its stand-in updater answered before reading the whole request. Nothing changes in the app.",
+        "Pull requests are now reviewed by a person or by a separate AI agent that didn't write the change, instead of CodeRabbit."
+      ]
+    },
+    {
+      "version": "0.24.44",
+      "date": "2026-12-10",
+      "title": "A trial of Leptos for one Settings screen",
+      "commit": "ff1b611a075b8912c538f3490cbb08fdd59d5699",
+      "notes": [
+        "The passcode lock from Settings has been rebuilt in Leptos, a Rust interface library, as a trial beside the React version. It isn't part of the app: nothing changes on commonveil.online or in the Docker image.",
+        "A separate check builds it, measures its size beside the React build, and tests it in a browser for accessibility and for turning the lock on, changing the passcode and the lock time (including a failed save), and turning it off. docs/LEPTOS_TRIAL.md has the comparison."
       ]
     },
     {

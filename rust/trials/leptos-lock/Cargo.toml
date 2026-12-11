@@ -1,0 +1,32 @@
+# Leptos trial (task: "Leptos trial: one screen"). Not part of the rust/ workspace and not shipped:
+# it rebuilds one Settings screen, the passcode lock, to compare with the React version.
+# See docs/LEPTOS_TRIAL.md.
+[package]
+name = "commonveil-leptos-trial"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-only"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+leptos = { version = "0.8", features = ["csr"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["HtmlElement"] }
+
+[features]
+# Type-checks the browser screen on a machine without the wasm32 target (cargo check --features native-check).
+native-check = []
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# Its own workspace, so the main one (rust/Cargo.toml) is untouched.
+[workspace]
