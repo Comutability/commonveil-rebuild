@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leptos trial: passcode lock</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #1b1f2a; background: #fbf9f4; }
+    .card-cv { border: 1px solid #d9d4c7; border-radius: 0.75rem; background: #fff; }
+    .p-5 { padding: 1.25rem; } .mt-1 { margin-top: .25rem; } .mt-5 { margin-top: 1.25rem; }
+    .space-y-1\.5 > * + * { margin-top: .375rem; } .space-y-3 > * + * { margin-top: .75rem; } .space-y-4 > * + * { margin-top: 1rem; }
+    .text-muted-foreground { color: #5a6070; } .text-primary { color: #1d6b5c; } .text-destructive { color: #a32121; }
+    .text-xs { font-size: .8rem; } .text-sm { font-size: .9rem; } .text-xl { font-size: 1.25rem; } .font-semibold { font-weight: 600; } .font-medium { font-weight: 500; }
+    label { display: block; }
+    input, select { display: block; width: 100%; box-sizing: border-box; padding: .5rem .75rem; border: 1px solid #b8b2a3; border-radius: .375rem; font: inherit; }
+    button { font: inherit; padding: .5rem 1rem; border-radius: .375rem; border: 1px solid #b8b2a3; background: #fff; cursor: pointer; }
+    .btn-primary { background: #1d6b5c; color: #fff; border-color: #1d6b5c; } button:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-ghost { border-color: transparent; background: transparent; }
+    .flex { display: flex; } .flex-wrap { flex-wrap: wrap; } .gap-2 { gap: .5rem; }
+    [role=alert] { border: 1px solid #e8b4b4; background: #fbeaea; border-radius: .5rem; padding: .75rem 1rem; }
+    :focus-visible { outline: 3px solid #1d6b5c; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Leptos trial</h1>
+    <p>The passcode lock from Settings, rebuilt in Leptos. This page uses a pretend lock that keeps nothing: no keys are involved.</p>
+    <div id="mount"></div>
+  </main>
+  <script type="module">
+    import init, { mount_lock_section } from "./pkg/commonveil_leptos_trial.js";
+    const started = performance.now();
+    await init();
+    // A pretend useSecure(): the same functions, with nothing behind them.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const backend = {
+      lockInfo: null,
+      async setPasscode(passcode, minutes) { await wait(300); this.lockInfo = { idle_minutes: minutes }; },
+      async setLockIdle(minutes) {
+        await wait(100);
+        // The browser check sets this to see what a failed save looks like.
+        if (window.__failNextIdle) { window.__failNextIdle = false; throw new Error("Couldn't save that. Try again."); }
+        this.lockInfo = { idle_minutes: minutes };
+      },
+      async removePasscode() { await wait(100); this.lockInfo = null; },
+      async lockNow() { document.title = "Locked (pretend)"; },
+    };
+    // Kept so a host page could unmount it; this demo page never does.
+    window.__unmountLock = mount_lock_section(document.getElementById("mount"), backend);
+    window.__mountedMs = performance.now() - started;
+  </script>
+</body>
+</html>

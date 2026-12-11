@@ -5,7 +5,7 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
-## [0.24.45](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.45): Self-hosted sites start using Secure Net's Rust encryption code in the browser
+## [0.24.50](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.50): Self-hosted sites start using Secure Net's Rust encryption code in the browser
 
 _2026-12-05_
 
@@ -15,6 +15,21 @@ _2026-12-05_
 - Self-hosted sites' security policy now allows the page to compile WebAssembly ('wasm-unsafe-eval'). It doesn't allow JavaScript eval.
 - Nothing changes on commonveil.online yet: it keeps the JavaScript copy until it moves to the Rust server.
 - It now also does post-quantum sealing and opening, community server key ratchets, checks of key-generation statements and message signatures, encrypting community server messages, and invite link previews, with tests checking each answer against the JavaScript copy.
+
+## [0.24.47](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.47): Releasing from a button, and a steadier test
+
+_2026-12-11_
+
+- Maintainers can now tag and release the version on main from GitHub (Actions, then "Tag and release") instead of pushing a tag from a terminal. It still only runs when someone presses it: a release is offered to self-hosted sites as an update, so a person decides when one ships.
+- Fixed a test of the update checker that sometimes failed for no real reason: its stand-in updater answered before reading the whole request. Nothing changes in the app.
+- Pull requests are now reviewed by a person or by a separate AI agent that didn't write the change, instead of CodeRabbit.
+
+## [0.24.44](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.44): A trial of Leptos for one Settings screen
+
+_2026-12-10_
+
+- The passcode lock from Settings has been rebuilt in Leptos, a Rust interface library, as a trial beside the React version. It isn't part of the app: nothing changes on commonveil.online or in the Docker image.
+- A separate check builds it, measures its size beside the React build, and tests it in a browser for accessibility and for turning the lock on, changing the passcode and the lock time (including a failed save), and turning it off. docs/LEPTOS_TRIAL.md has the comparison.
 
 ## [0.24.42](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.42): Faster first visits: the app loads only when you open it
 
