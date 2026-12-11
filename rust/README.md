@@ -74,6 +74,7 @@ repository), so it keeps the JavaScript copy until it moves to the Rust server.
 | 1 | Safety numbers and fingerprints, link codes, server chain steps and generation commitments, owner keys from and to their phrases | `src/lib/crypto/identity.js`, `serverKeys.js`, `owner.js` |
 | 2 | The canonical text signatures cover, and checking P-256 signatures against a raw public key (signing stays in WebCrypto, where device keys can't be read) | `src/lib/crypto/canonical.js`, `primitives.js` |
 | 3 | Message envelopes (sealing and opening), new key versions, keyrings (making, extending, checking, checking each private key matches its public one), and sealing a keyring to another device or to the recovery phrase. Opening a keyring from another device stays in the JavaScript copy: it needs this device's box key, which WebCrypto keeps unreadable | `src/lib/crypto/envelope.js`, `keyring.js` |
+| 4 | Post-quantum sealing and opening; server chain ratchets; checking key-generation statements and item signatures; encrypting server items; sealing and opening invite previews. Decrypting server items stays in the JavaScript copy: it updates a cache of chain keys in place | `src/lib/crypto/kem.js`, `serverKeys.js` |
 
 A moved function asks the core; if the core refuses, the JavaScript copy is asked the same
 question so callers keep the error classes they expect, and if the JavaScript copy answers

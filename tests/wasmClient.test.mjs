@@ -294,3 +294,69 @@ test("step 3: envelopes and keyrings, each reading what the other writes", { ski
     useClientCore(null);
   }
 });
+
+test("step 4: post-quantum sealing, server keys, item signatures and invite previews", { skip }, async () => {
+  const { useClientCore } = await import("../src/lib/crypto/core.js");
+  const app = { ...(await import("../src/lib/crypto/kem.js")), ...(await import("../src/lib/crypto/serverKeys.js")) };
+  const plain = await import("../packages/secure-net/src/crypto/serverKeys.js");
+  const { createDeviceKeys, publicDevice } = await import("../packages/secure-net/src/crypto/device.js");
+  const serverId = "s".repeat(24);
+  const chainId = plain.channelChain(serverId, "c".repeat(24));
+
+  useClientCore(wasm);
+  try {
+    // Post-quantum: each opens what the other seals, and a wrong context fails with KemError.
+    const kem = kemKeygen();
+    const message = utf8("a secret ✓");
+    for (const sealed of [await app.kemSeal(kem.kem_pub, message, "ctx"), await kemSeal(kem.kem_pub, message, "ctx")]) {
+      assert.deepEqual(await app.kemOpen(kem.kem_priv, sealed, "ctx"), message);
+      assert.deepEqual(await kemOpen(kem.kem_priv, sealed, "ctx"), message);
+      await assert.rejects(app.kemOpen(kem.kem_priv, sealed, "other"), (e) => e instanceof app.KemError);
+    }
+
+    // Ratchets agree byte for byte, and refusals keep the JavaScript copy's errors.
+    const key = bytes(32);
+    assert.deepEqual(app.ratchetTo(key, chainId, 0, 3, 9), ratchetTo(key, chainId, 0, 3, 9));
+    assert.throws(() => app.ratchetTo(key, chainId, 0, 9, 3), (e) => e instanceof plain.ServerKeyError && e.code === "BEFORE_KEY");
+    assert.throws(() => app.ratchetTo(bytes(31), chainId, 0, 0, 1), /32 bytes/);
+
+    // Generations: both accept a real one and both refuse a forged one, including odd times.
+    const device = await createDeviceKeys("test");
+    const signPub = publicDevice(device).sign_pub;
+    for (const startedAt of ["2026-12-11T10:00:00.000Z", "2026-12-11T10:00:00.123456Z"]) {
+      const { generation } = await plain.makeGeneration({ serverId, chainId, generation: 2, userId: "u".repeat(24), device, startedAt });
+      assert.equal(await app.verifyGeneration(generation, signPub), true);
+      assert.equal(await plain.verifyGeneration(generation, signPub), true);
+      const forged = { ...generation, generation: 3 };
+      assert.equal(await app.verifyGeneration(forged, signPub), false);
+      assert.equal(await plain.verifyGeneration(forged, signPub), false);
+    }
+
+    // Items: what the core encrypts, the JavaScript copy decrypts, and signatures check alike.
+    const scope = { kind: "message", server_id: serverId, channel_id: "c".repeat(24), item_id: "i".repeat(24), sender_id: "u".repeat(24), device_id: device.device_id, chain_id: chainId, generation: 0, step: 4 };
+    const payload = { text: "hello ünïcödé 😀", n: 3 };
+    const envelope = await app.encryptServerItem({ scope, chainKey: key, payload });
+    const keys = new plain.ChainKeys();
+    keys.add(chainId, 0, 4, key);
+    const { chain_id, generation, step, ...base } = scope;
+    assert.deepEqual((await plain.decryptServerItem({ base, envelope, keys })).payload, payload);
+    await assert.rejects(app.encryptServerItem({ scope: { ...scope, kind: "nope" }, chainKey: key, payload }), (e) => e instanceof plain.ServerKeyError && e.code === "BAD_SCOPE");
+    const item = { kind: "message", serverId, channelId: scope.channel_id, itemId: scope.item_id, senderId: scope.sender_id, deviceId: device.device_id, envelopeJson: JSON.stringify(envelope), sentAt: "2026-12-11T10:00:00.000Z" };
+    const signature = await plain.signServerItem({ device, ...item });
+    assert.equal(await app.verifyServerItem({ signPub, signature, ...item }), true);
+    assert.equal(await app.verifyServerItem({ signPub, signature, ...item, itemId: "j".repeat(24) }), false);
+    assert.equal(await plain.verifyServerItem({ signPub, signature, ...item, itemId: "j".repeat(24) }), false);
+
+    // Invite previews: each opens what the other seals; a wrong secret gives null on both.
+    const preview = { name: "Café club", description: "✓" };
+    const secret = plain.newInviteSecret();
+    for (const sealed of [await app.sealInvitePreview({ code: "abc", secret, preview }), await plain.sealInvitePreview({ code: "abc", secret, preview })]) {
+      assert.deepEqual(await app.openInvitePreview({ code: "abc", secret, sealed }), preview);
+      assert.deepEqual(await plain.openInvitePreview({ code: "abc", secret, sealed }), preview);
+      assert.equal(await app.openInvitePreview({ code: "abc", secret: "wrong", sealed }), null);
+      assert.equal(await plain.openInvitePreview({ code: "abc", secret: "wrong", sealed }), null);
+    }
+  } finally {
+    useClientCore(null);
+  }
+});

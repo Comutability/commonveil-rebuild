@@ -14,6 +14,7 @@ _2026-12-05_
 - The Docker image builds that code from the same Secure Net release as its server. If a browser can't load it, the app says so instead of starting without it.
 - Self-hosted sites' security policy now allows the page to compile WebAssembly ('wasm-unsafe-eval'). It doesn't allow JavaScript eval.
 - Nothing changes on commonveil.online yet: it keeps the JavaScript copy until it moves to the Rust server.
+- It now also does post-quantum sealing and opening, community server key ratchets, checks of key-generation statements and message signatures, encrypting community server messages, and invite link previews, with tests checking each answer against the JavaScript copy.
 
 ## [0.24.42](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.42): Faster first visits: the app loads only when you open it
 
