@@ -111,8 +111,13 @@ fn the_export_and_the_import_hash_alike() {
         json!({ "id": "a1", "file_uri": "private/one", "size": 3, "é": "x", "Z": "upper" }),
     ];
     let file = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
-    let h = entity_hash("Attachment", &rows, &|u| (u == "private/one").then(|| file.to_string()));
-    assert_eq!(h, "8eda5df938c5280cdfac3fc01b833a6054b0aed99dbd170d400d73ab5ab24963");
+    let h = entity_hash("Attachment", &rows, &|u| {
+        (u == "private/one").then(|| file.to_string())
+    });
+    assert_eq!(
+        h,
+        "8eda5df938c5280cdfac3fc01b833a6054b0aed99dbd170d400d73ab5ab24963"
+    );
 }
 
 #[test]
