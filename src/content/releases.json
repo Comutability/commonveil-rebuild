@@ -2,10 +2,21 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.48",
+      "date": "2026-12-11",
+      "title": "Getting ready to move host: read-only mode and a full export",
+      "commit": null,
+      "notes": [
+        "Site owners can now make the whole site read-only for a short while, from Site moderation. People can still read, but nothing they send or change saves, and everyone sees a notice explaining why. It's for the final copy when the site moves to a new host.",
+        "While the site is read-only, the owner can download a full export for the new host. It holds every account's records, so it stays with the owner. Sign-in sessions aren't included: after a move, people sign in again.",
+        "Nothing changes for anyone until an owner turns read-only mode on."
+      ]
+    },
+    {
       "version": "0.24.47",
       "date": "2026-12-11",
       "title": "Releasing from a button, and a steadier test",
-      "commit": null,
+      "commit": "8e1aa21c2504c89ddbfc2cfa8d069da4da5efbbc",
       "notes": [
         "Maintainers can now tag and release the version on main from GitHub (Actions, then \"Tag and release\") instead of pushing a tag from a terminal. It still only runs when someone presses it: a release is offered to self-hosted sites as an update, so a person decides when one ships.",
         "Fixed a test of the update checker that sometimes failed for no real reason: its stand-in updater answered before reading the whole request. Nothing changes in the app.",

@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import { lazyPage } from "@/lib/lazyPage";
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
+import ReadOnlyBanner from "@/components/ReadOnlyBanner";
 import { Toaster } from "@/components/ui/toaster";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClientInstance } from "@/lib/query-client";
@@ -129,6 +130,7 @@ export default function App() {
           <AppRoutes />
         </Router>
         <Toaster />
+        <ReadOnlyBanner />
       </QueryClientProvider>
     </AuthProvider>
   );

@@ -1,6 +1,9 @@
 import { base44 } from "@/api/base44Client";
 import { accessToken, clearSession } from "@/lib/identity/session";
 
+/** Fired on window when the site answers that it's read-only; ReadOnlyBanner shows the notice. */
+export const READ_ONLY_EVENT = "commonveil:read-only";
+
 export class ApiError extends Error {
   constructor(status, code, message) {
     super(message);
@@ -25,6 +28,7 @@ export async function callFn(fn, body) {
     if (status === 0) throw new ApiError(0, "NETWORK", "Can't reach Commonveil right now. Check your connection and try again.");
     // The session ended (signed out elsewhere, or this device was disconnected).
     if (status === 401 && token && (data.code === "SIGN_IN_REQUIRED" || data.code === "NEW_SIGN_IN")) clearSession();
+    if (data.code === "READ_ONLY" && typeof window !== "undefined") window.dispatchEvent(new CustomEvent(READ_ONLY_EVENT, { detail: data.error || "" }));
     throw new ApiError(status, data.code || "ERROR", data.error || "Something went wrong. Please try again.");
   }
 }

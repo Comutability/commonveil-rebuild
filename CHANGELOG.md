@@ -5,6 +5,14 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.48](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.48): Getting ready to move host: read-only mode and a full export
+
+_2026-12-11_
+
+- Site owners can now make the whole site read-only for a short while, from Site moderation. People can still read, but nothing they send or change saves, and everyone sees a notice explaining why. It's for the final copy when the site moves to a new host.
+- While the site is read-only, the owner can download a full export for the new host. It holds every account's records, so it stays with the owner. Sign-in sessions aren't included: after a move, people sign in again.
+- Nothing changes for anyone until an owner turns read-only mode on.
+
 ## [0.24.47](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.47): Releasing from a button, and a steadier test
 
 _2026-12-11_
