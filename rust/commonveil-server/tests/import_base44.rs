@@ -254,6 +254,10 @@ fn accounts_keep_their_security_epoch_and_users_their_email() {
     let mut recs = records();
     recs[0].1[0]["security_epoch"] = json!(1);
     recs.push((
+        "CvDevice",
+        vec![json!({ "id": "dev00000001", "created_date": "2026-10-01T09:00:00.000000", "updated_date": "2026-10-01T09:00:00.000000", "user_id": "user0000001" })],
+    ));
+    recs.push((
         "User",
         vec![json!({ "id": "user0000001", "created_date": "2026-10-01T09:00:00.000000", "updated_date": "2026-10-01T09:00:00.000000", "email": "alice@example.test", "full_name": "Alice", "role": "user" })],
     ));
@@ -267,11 +271,19 @@ fn accounts_keep_their_security_epoch_and_users_their_email() {
     let user = app.store.get("User", "user0000001").unwrap();
     assert_eq!(user["email"], "alice@example.test");
     assert_eq!(user["full_name"], "Alice");
-    // A session from before the password change (epoch 0) no longer counts.
     assert_eq!(
         commonveil_server::sessions::security_epoch(&app.store, "user0000001"),
         1
     );
+    // A session from before the password change (epoch 0) is refused; one from after is accepted.
+    use commonveil_server::sessions::{live_session, Session};
+    let session = |epoch| Session {
+        user_id: "user0000001".into(),
+        device_id: "dev00000001".into(),
+        epoch,
+    };
+    assert!(!live_session(&app.store, "user0000001", Some(&session(0))));
+    assert!(live_session(&app.store, "user0000001", Some(&session(1))));
 }
 
 #[test]
