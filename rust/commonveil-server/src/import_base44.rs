@@ -1,7 +1,7 @@
 //! Copying a Base44-hosted site's records into a new self-hosted site
 //! (`commonveil-server import-base44 <folder>`, docs/HOSTING_MOVE.md step 1).
 //!
-//! The folder is what `scripts/export-base44.mjs` writes:
+//! The folder is what the export writes (src/lib/hostingExport.js, from the site owner's admin page):
 //!
 //!   <Entity>.json     every record of one entity, as Base44 returns them (a JSON array)
 //!   files.json        { "<file uri as stored in a record>": "<sha256 hex of its bytes>" }

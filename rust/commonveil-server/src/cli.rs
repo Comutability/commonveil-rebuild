@@ -7,7 +7,7 @@
 //!   setup-code                the one-time code for creating a new site's first (admin) account
 //!   backup                    copy the database to DATA_DIR/backups
 //!   import-base44 <folder>    copy a Base44-hosted site's export into this new, empty site
-//!                             (docs/HOSTING_MOVE.md; scripts/export-base44.mjs makes the folder)
+//!                             (docs/HOSTING_MOVE.md; the owner's admin page exports the folder)
 //!   version                   print this site's version
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;

@@ -1,5 +1,5 @@
 //! `commonveil-server import-base44`: copying a Base44-hosted site's export into a new site
-//! (docs/HOSTING_MOVE.md). The hash vector here is also in tests/exportBase44.test.mjs, so the
+//! (docs/HOSTING_MOVE.md). The hash vector here is also in tests/hostingExport.test.mjs, so the
 //! export script and the import agree.
 use std::collections::HashMap;
 use std::path::Path;
@@ -49,7 +49,7 @@ fn records() -> Vec<(&'static str, Vec<Value>)> {
     ]
 }
 
-/// Writes an export folder as scripts/export-base44.mjs does.
+/// Writes an export folder as the export (src/lib/hostingExport.js) does.
 fn export(dir: &Path, recs: &[(&str, Vec<Value>)], file: &[u8]) {
     let h = hex(&Sha256::digest(file));
     std::fs::create_dir_all(dir.join("files")).unwrap();
@@ -81,7 +81,7 @@ fn export(dir: &Path, recs: &[(&str, Vec<Value>)], file: &[u8]) {
 
 #[test]
 fn canonical_json_matches_javascript() {
-    // The same vector as tests/exportBase44.test.mjs.
+    // The same vector as tests/hostingExport.test.mjs.
     let v =
         json!({ "b": [1, 2.0, 2.5, "x"], "a": { "é": true, "Z": null, "z": "q\"\n" }, "n": -0.0 });
     assert_eq!(
@@ -101,6 +101,18 @@ fn canonical_json_matches_javascript() {
         r#"{"id":"a","x":1}"#
     );
     assert_eq!(h, hex(&Sha256::digest(lines.as_bytes())));
+}
+
+#[test]
+fn the_export_and_the_import_hash_alike() {
+    // The same records and hash as tests/hostingExport.test.mjs, computed by the browser export.
+    let rows = vec![
+        json!({ "id": "b2", "body": "café ✓", "n": 2.0, "nested": { "z": 1, "a": [true, null, 1.5] } }),
+        json!({ "id": "a1", "file_uri": "private/one", "size": 3, "é": "x", "Z": "upper" }),
+    ];
+    let file = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
+    let h = entity_hash("Attachment", &rows, &|u| (u == "private/one").then(|| file.to_string()));
+    assert_eq!(h, "8eda5df938c5280cdfac3fc01b833a6054b0aed99dbd170d400d73ab5ab24963");
 }
 
 #[test]
