@@ -2,6 +2,7 @@
 // *site* admin role can edit; owner-only federation/signup controls are stricter.
 import { ApiError, type Actions } from "../http.ts";
 import { cleanDomain, policyOf, validatePolicy, validateDomainRule } from "../sitePolicy.ts";
+import { clearReadOnlyCache, cleanMessage, MAX_READ_ONLY_MESSAGE, READ_ONLY_DEFAULT_MESSAGE } from "../readOnly.ts";
 
 const manager=(user:any)=>{
   if(!user||user.role!=="admin")throw new ApiError(403,"FORBIDDEN","Site administrators only.");
@@ -32,6 +33,27 @@ export const sitePolicyActions:Actions={
     if(current)await sr.entities.SitePolicy.update(current.id,data);
     else await sr.entities.SitePolicy.create(data);
     return {policy:clean};
+  },
+  // The site-wide read-only switch (readOnly.ts), for the final copy when the site moves host.
+  async site_read_only_get({sr,user}) {
+    manager(user);
+    const current=await find(sr);
+    return {read_only:current?.read_only===true,message:cleanMessage(current?.read_only_message)||READ_ONLY_DEFAULT_MESSAGE,since:current?.read_only_since||""};
+  },
+  async site_read_only_set({sr,user,body,now}) {
+    if(!manager(user))throw new ApiError(403,"OWNER_ONLY","Only the host owner may make the site read-only.");
+    if(typeof body.on!=="boolean")throw new ApiError(400,"BAD_REQUEST","Say whether read-only should be on or off.");
+    if(body.message!==undefined&&(typeof body.message!=="string"||body.message.trim().length>MAX_READ_ONLY_MESSAGE)){
+      throw new ApiError(400,"BAD_MESSAGE",`Keep the notice to ${MAX_READ_ONLY_MESSAGE} characters.`);
+    }
+    const current=await find(sr);
+    const message=body.on?cleanMessage(body.message):"";
+    const data={read_only:body.on,read_only_message:message,read_only_since:body.on?now.toISOString():"",
+      scope:"site",updated_by:user.id,updated_at:now.toISOString()};
+    if(current)await sr.entities.SitePolicy.update(current.id,data);
+    else await sr.entities.SitePolicy.create({...policyOf(null),...data});
+    clearReadOnlyCache();
+    return {read_only:body.on,message:message||READ_ONLY_DEFAULT_MESSAGE};
   },
   async site_domain_upsert({sr,user,body,now}) {
     manager(user);

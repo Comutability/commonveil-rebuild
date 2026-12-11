@@ -5,6 +5,7 @@
 import { SITE } from "./federation/site.ts";
 import { personClient } from "./rls.ts";
 import { userRecord, verifyAccess } from "./identity/sessions.ts";
+import { guardWrites, readOnlyState } from "./readOnly.ts";
 
 export const LIMITS = Object.freeze({
   maxBodyBytes: 256 * 1024,
@@ -122,6 +123,9 @@ export async function runAction(base44: any, rawBody: string, actions: Actions, 
     // Who's asking (docs/IDENTITY.md): a Commonveil sign-in session, sent as _session, and
     // checked here. A Base44 session alone (an account made with an email) is only good for
     // moving to Commonveil sign-in, except on self-hosted sites, where the server checks callers.
+    // The read-only switch (readOnly.ts): while it's on, writes are refused whatever the action.
+    const readOnly = await readOnlyState(base44.asServiceRole);
+    if (readOnly.on) base44 = guardWrites(base44, readOnly.message);
     const sr = base44.asServiceRole;
     let user: any = null;
     let own: any = base44;
