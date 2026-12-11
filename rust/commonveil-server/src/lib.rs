@@ -20,6 +20,7 @@ pub mod file_store;
 pub mod files;
 pub mod http;
 pub mod identity;
+pub mod import_base44;
 pub mod js;
 pub mod keys;
 pub mod maintenance;
