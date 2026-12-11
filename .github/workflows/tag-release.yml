@@ -8,6 +8,10 @@
 #   3. tags main's newest commit vX.Y.Z (annotated, with the release title);
 #   4. starts the Release workflow for that tag. A tag pushed with the workflow's own token doesn't
 #      start other workflows by itself, so this step starts it explicitly.
+#
+# Release runs the tests before it builds anything. If they fail, the tag already exists, so this
+# button refuses to run again: fix main in a new version, or re-run Release for that tag (Actions,
+# "Release", Run workflow, with the tag) once the failure is understood.
 name: Tag and release
 
 on:
@@ -64,6 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.v.outputs.tag }}
+          MAIN: ${{ github.event.repository.default_branch }}
         run: |
-          gh workflow run release.yml -R "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}" -f tag="$TAG"
+          gh workflow run release.yml -R "$GITHUB_REPOSITORY" --ref "$MAIN" -f tag="$TAG"
           echo "Tagged $TAG and started the Release workflow." >> "$GITHUB_STEP_SUMMARY"
