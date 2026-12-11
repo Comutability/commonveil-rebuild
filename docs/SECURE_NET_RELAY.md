@@ -41,6 +41,28 @@ private. Docker operators can inspect container environment secrets.
 | POST | `/cvp/v2/deliver` | Remote site, manually pinned keys, both signed and PQ sealed |
 | POST | `/cvp/v2/outbox/flush` | Operator initiates queued remote deliveries |
 
+### Features (CVP-008)
+
+The site document at `/cvp/v2/relay/site` lists the Secure Net features this relay really
+implements, under `features`, at the versions of the Secure Net core it's built with: actor
+documents (`cvp.actors`), prekey bundles (`cvp.sessions`), delivery (`cvp.delivery`), the sealed
+relay (`cvp.sealed-relay`) and hybrid post-quantum request signatures (`cvp.pq-signatures`). The
+document still says `production_conformance: false`: listing a feature means the code is there,
+not that it has passed conformance tests or a security review.
+
+A trust request must carry the other site's `features`, copied from its site document with its
+keys:
+
+```json
+{ "host": "other.example", "key": "<its Ed25519 key>", "pq": { ... }, "features": { "cvp.delivery": 2, ... } }
+```
+
+The relay records the features both sites share, at the lower version of each, and refuses with
+`409 FEATURES_NOT_SHARED` unless they include delivery 2, the sealed relay 1 and hybrid
+signatures 1. Transport to or from a site is refused the same way if what's recorded doesn't
+cover it. Sites trusted before this release have nothing recorded, so they get no transport
+until the operator trusts them again with their features (same keys: the entry is updated).
+
 The admin actor registration API takes a **genuinely signed** independent
 actor document under a single `document` property. The operator must
 authenticate its owner through a trusted channel. The site issues a random

@@ -101,7 +101,9 @@ fn two_independent_rust_sites_exchange_ciphertext_with_pinned_signed_sealed_tran
         sites.push(doc);
     }
     for (from, other) in [(p1, &sites[1]), (p2, &sites[0])] {
-        let body = json!({"host":other["site"],"key":other["key"]["public"],"pq":other["pq"]});
+        // Each site's trial document lists its features; trusting a site records the ones both share.
+        assert_eq!(other["features"]["cvp.delivery"], json!(2));
+        let body = json!({"host":other["site"],"key":other["key"]["public"],"pq":other["pq"],"features":other["features"]});
         let (code, response) = post(
             from,
             "POST",
