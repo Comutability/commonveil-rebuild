@@ -2,10 +2,24 @@
   "repository": "Comutability/commonveil-rebuild",
   "releases": [
     {
+      "version": "0.24.50",
+      "date": "2026-12-05",
+      "title": "Self-hosted sites start using Secure Net's Rust encryption code in the browser",
+      "commit": null,
+      "notes": [
+        "On self-hosted sites, the app in your browser now gets its safety numbers, device link codes, server key steps, owner-key phrases, the exact text that signatures cover, and its signature checks from Secure Net's Rust code, compiled to WebAssembly, instead of the JavaScript copy. The answers are the same; every change checks that they are. Signing stays in your browser's own protected key store.",
+        "Message encryption and your account's keyring have moved too: sealing and opening messages, making new account keys, checking a keyring, and sealing it for another device or for your recovery phrase. Opening a keyring sent from another device stays in your browser's protected key store, because it needs that device's own key.",
+        "The Docker image builds that code from the same Secure Net release as its server. If a browser can't load it, the app says so instead of starting without it.",
+        "Self-hosted sites' security policy now allows the page to compile WebAssembly ('wasm-unsafe-eval'). It doesn't allow JavaScript eval.",
+        "Nothing changes on commonveil.online yet: it keeps the JavaScript copy until it moves to the Rust server.",
+        "It now also does post-quantum sealing and opening, community server key ratchets, checks of key-generation statements and message signatures, encrypting community server messages, and invite link previews, with tests checking each answer against the JavaScript copy."
+      ]
+    },
+    {
       "version": "0.24.47",
       "date": "2026-12-11",
       "title": "Releasing from a button, and a steadier test",
-      "commit": null,
+      "commit": "8e1aa21c2504c89ddbfc2cfa8d069da4da5efbbc",
       "notes": [
         "Maintainers can now tag and release the version on main from GitHub (Actions, then \"Tag and release\") instead of pushing a tag from a terminal. It still only runs when someone presses it: a release is offered to self-hosted sites as an update, so a person decides when one ships.",
         "Fixed a test of the update checker that sometimes failed for no real reason: its stand-in updater answered before reading the whole request. Nothing changes in the app.",

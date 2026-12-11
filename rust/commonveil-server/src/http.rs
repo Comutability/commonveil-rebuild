@@ -17,7 +17,7 @@ pub const SECURITY_HEADERS: [(&str, &str); 5] = [
 ];
 
 /// The self-hosted site's Content Security Policy header (csp.config.mjs, SELF_HOSTED_CSP_HEADER).
-pub const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'self' blob:; require-trusted-types-for 'script'; trusted-types voice-worker service-worker json-ld; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'";
+pub const CSP: &str = "script-src 'self' 'wasm-unsafe-eval'; default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'self' blob:; require-trusted-types-for 'script'; trusted-types voice-worker service-worker json-ld; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'";
 
 pub fn response(status: u16, body: impl Into<Body>, headers: &[(&str, String)]) -> Response<Body> {
     let mut r = Response::new(body.into());

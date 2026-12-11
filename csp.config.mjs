@@ -7,7 +7,6 @@
 
 const COMMON = [
   "default-src 'none'",
-  "script-src 'self'",
   // Radix UI positions popovers with inline styles, and React style props are inline too.
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
@@ -27,6 +26,7 @@ const COMMON = [
 ];
 
 export const BASE44_CSP = [
+  "script-src 'self'",
   ...COMMON,
   // Images only from this site and Base44's media store: no third-party image requests.
   "img-src 'self' data: blob: https://media.base44.com",
@@ -35,7 +35,14 @@ export const BASE44_CSP = [
 ].join("; ");
 
 /** A self-hosted site talks only to itself; other sites are reached through its server. */
-export const SELF_HOSTED_CSP = [...COMMON, "img-src 'self' data: blob:", "connect-src 'self'"].join("; ");
+export const SELF_HOSTED_CSP = [
+  // 'wasm-unsafe-eval' lets the page compile WebAssembly (the client core, src/lib/crypto/core.js),
+  // which the self-hosted build carries. It allows no JavaScript eval.
+  "script-src 'self' 'wasm-unsafe-eval'",
+  ...COMMON,
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+].join("; ");
 
 /** The header form adds what a <meta> tag can't carry. */
 export const SELF_HOSTED_CSP_HEADER = `${SELF_HOSTED_CSP}; frame-ancestors 'none'`;
