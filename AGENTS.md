@@ -13,7 +13,8 @@ Start with `README.md` for local setup, environment variables, and publish workf
 
 - Work on a branch and open a pull request. Never push to `main`, and never publish, deploy or
   checkpoint the Base44 app from anything that isn't merged into `main`.
-- A pull request is merged only when CI passes and it has been reviewed. A change to sign-in, keys,
+- A pull request is merged only when CI passes and it has been reviewed, by a person or by a
+  separate AI agent that didn't write the change and hasn't seen it being written. A change to sign-in, keys,
   encryption, federation, notifications, permissions, the Docker setup or the update path also needs
   a qualified person's security review before it's merged.
 - Every change is a release, with its own version number (below). Never change what a version
