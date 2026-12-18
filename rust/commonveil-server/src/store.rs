@@ -460,6 +460,12 @@ impl Store {
     /// Raw access to the database, for the federation tables kept beside the records
     /// (server/federation). Never call this from a write or remove hook: those run while the
     /// store is locked.
+    /// Drop every table read into memory, so the next read loads it from the database again.
+    /// For after a rolled-back transaction, whose writes the cache would otherwise still show.
+    pub fn forget_cached(&self) {
+        self.inner.lock().unwrap_or_else(|e| e.into_inner()).tables.clear();
+    }
+
     pub fn with_db<R>(&self, f: impl FnOnce(&Connection) -> R) -> R {
         let inner = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         f(&inner.db)
@@ -726,6 +732,22 @@ impl Store {
         let row = Value::Object(row);
         self.write(&mut inner, name, &id, row.clone())?;
         Ok(row)
+    }
+
+    /// Store a record exactly as given, keeping its id and dates: only for copying a site's
+    /// records in (`commonveil-server import-base44`). Refuses a record that has no valid id, or
+    /// one whose id is already taken, so it can never overwrite.
+    pub fn import_row(&self, name: &str, row: &Value) -> Result<()> {
+        let id = row["id"].as_str().unwrap_or("");
+        if !valid_fixed_id(id) || !row["created_date"].is_string() || !row["updated_date"].is_string() {
+            return Err(denied(400, "A record needs an id, created_date and updated_date"));
+        }
+        let mut inner = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        if Self::table(&mut inner, name)?.rows.contains_key(id) {
+            return Err(denied(409, "That id is taken"));
+        }
+        let id = id.to_string();
+        self.write(&mut inner, name, &id, row.clone())
     }
 
     pub fn update(&self, name: &str, id: &str, data: &Value) -> Result<Value> {

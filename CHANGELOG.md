@@ -5,6 +5,14 @@ minor version (0.x.0) adds features; a patch (0.x.y) fixes things.
 
 > Generated from `src/content/releases.json` by `scripts/release.mjs`. Edit that file, not this one.
 
+## [0.24.49](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.49): An import command for moving a Base44-hosted site onto its own server
+
+_2026-12-10_
+
+- Self-hosted servers have a new admin command, import-base44, which copies a Base44-hosted site's exported records and files into a new, empty site. It's the first piece of the plan for moving commonveil.online onto its own server.
+- It refuses a site that already has accounts. Every count and hash is checked against the export before anything is written, and the records go in as one transaction, so a failed import keeps no records (files it had already copied can be left on disk, unused). Records keep their ids and dates; fields the server doesn't know are left out and listed. Run it with the server stopped.
+- Nothing changes for anyone using a site today. The export side and the move itself still need decisions first.
+
 ## [0.24.47](https://github.com/Comutability/commonveil-rebuild/releases/tag/v0.24.47): Releasing from a button, and a steadier test
 
 _2026-12-11_
