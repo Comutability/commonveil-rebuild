@@ -8,6 +8,7 @@
 // Like every function, this one has a public address, so it takes no instructions beyond which
 // task to run. Each task only acts on what is already due by the server's clock, so a call
 // that comes early, late or twice does nothing extra.
+import { readOnlyState } from "./readOnly.ts";
 import { userRecord } from "./identity/sessions.ts";
 import { json } from "./http.ts";
 import { BLANK, OutOfTime, blankAndDeleteAll, eraseConversation, purgeAccount, removePlatformUser } from "./accountDeletion.ts";
@@ -142,6 +143,8 @@ export async function runMaintenance(sr: any, task: unknown, now: Date): Promise
   if (typeof task !== "string" || !Object.prototype.hasOwnProperty.call(TASKS, task)) {
     return json(400, { error: "Unknown task.", code: "UNKNOWN_TASK" });
   }
+  // Nothing is tidied while the site is read-only for a move: the copy must match the source.
+  if ((await readOnlyState(sr)).on) return json(200, { task, skipped: "read-only" });
   const started = Date.now();
   if (started - (lastStarted.get(task) ?? -Infinity) < MIN_GAP_MS[task]) return json(200, { task, skipped: "ran recently" });
   lastStarted.set(task, started);

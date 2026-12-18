@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ErrorNote } from "@/components/site/bits";
 import { callFn } from "@/lib/api";
+import ReadOnlySwitch from "@/components/app/ReadOnlySwitch";
 
 const policyDefaults={public_rules:[],contact:"",federation_mode:"open",
   registration_open:true,allow_remote_discovery:true,show_domain_blocks:false};
@@ -82,6 +83,8 @@ export default function SiteModerationPanel(){
         <p className="text-xs text-muted-foreground">Approved sites only requires exact domains with the Allow action below. Turning off registration in this panel cannot override a stricter Docker OPEN_REGISTRATION=false setting. Turning off federation does not erase past encrypted messages. Use the Docker FEDERATION=false flag to disable the federation subsystem entirely.</p>
         <Button disabled={Boolean(working)} onClick={()=>act("site_policy_save",{policy:owner?{registration_open:policy.registration_open,federation_mode:policy.federation_mode,allow_remote_discovery:policy.allow_remote_discovery}:{allow_remote_discovery:policy.allow_remote_discovery}})}>Save host settings</Button>
       </section>
+
+      <ReadOnlySwitch owner={owner}/>
 
       <section className="space-y-4 rounded-lg border p-4">
         <div className="flex items-center gap-2"><Globe2 size={18} aria-hidden="true"/><h3 className="font-semibold">Domain moderation and approved sites</h3></div>

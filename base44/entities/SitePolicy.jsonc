@@ -11,6 +11,9 @@
     "registration_open": {"type":"boolean","default":true},
     "allow_remote_discovery": {"type":"boolean","default":true},
     "show_domain_blocks": {"type":"boolean","default":false},
+    "read_only": {"type":"boolean","default":false,"description":"Site-wide read-only switch for moving host: writes are refused while it's on."},
+    "read_only_message": {"type":"string","description":"The notice people see while the site is read-only."},
+    "read_only_since": {"type":"string"},
     "updated_by": {"type":"string"},
     "updated_at": {"type":"string"}
   },

@@ -66,12 +66,21 @@ Add `commonveil-server import-base44 <folder>` to `rust/commonveil-server/src/cl
   those lines in id order. The rewritten file addresses never enter the hash, so a correct copy
   gives the same value on both sides, and a file that changed or went missing in transit doesn't.
 
-An export script (`scripts/export-base44.mjs`) pages through every entity with the Base44 API
-and writes those files, plus the same counts and hashes.
+The export runs in the host owner's browser, from Site moderation, "Read-only mode", "Download
+the export" (`src/lib/hostingExport.js`, with the owner-only actions in
+`base44/shared/handlers/exportData.ts`). It pages through every entity, fetches each attachment's
+file, and downloads one `.tar` holding that folder, with the same counts and hashes in
+`manifest.json`. A script would need a long-lived secret to stay signed in, because access tokens
+last 15 minutes; the browser renews them itself. It only works while the site is read-only, and it
+leaves out short-lived records (sign-in sessions and challenges, push codes, call passes, nonces,
+caches and maintenance runs), so people sign in again on the new host.
 
-The Base44 site also needs a **site-wide read-only switch** for the final copy: a setting that
-shows a maintenance notice and refuses every write. It doesn't exist yet, so it's part of this
-step.
+The Base44 site's **site-wide read-only switch** is in the same place
+(`base44/shared/readOnly.ts`). While it's on, every write a backend function makes is refused with
+`READ_ONLY` and the owner's notice, whatever the action, and the app shows that notice; reads carry
+on; sign-ins and scheduled tidying pause. Only the switch itself can still be changed. One gap:
+an entity people may write to straight from the browser (Resource) isn't covered, because those
+writes never reach a function; the app doesn't write to it that way.
 
 ### 1b. Give every email-only account a Commonveil sign-in
 
