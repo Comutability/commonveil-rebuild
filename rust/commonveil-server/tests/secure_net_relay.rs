@@ -1,4 +1,4 @@
-use commonveil_server::secure_net_relay::Relay;
+use commonveil_server::secure_net_relay::{relay_features, Relay};
 use secure_net_core::bytes::{b64u, random_b64u};
 use secure_net_core::social::client::SocialClient;
 use secure_net_core::social::site::{MemoryNetwork, ReferenceSite};
@@ -149,14 +149,14 @@ fn encrypted_site_delivery_authenticates_both_signatures_seals_and_consumes_nonc
             ADMIN,
             ADMIN,
             &json!({"host":"recipient.example","key":dst_key,
-      "pq":{"suite":sealed::SUITE,"kem":dst_pq["kem"]["public"],"sig":dst_pq["sig"]["public"]}}),
+      "pq":{"suite":sealed::SUITE,"kem":dst_pq["kem"]["public"],"sig":dst_pq["sig"]["public"]},"features":relay_features()}),
         )
         .unwrap();
     dest.trust_site(
         ADMIN,
         ADMIN,
         &json!({"host":"sender.example","key":ed_public,
-      "pq":{"suite":sealed::SUITE,"kem":src_pq["kem"]["public"],"sig":src_pq["sig"]["public"]}}),
+      "pq":{"suite":sealed::SUITE,"kem":src_pq["kem"]["public"],"sig":src_pq["sig"]["public"]},"features":relay_features()}),
     )
     .unwrap();
     let envelope = sealed_direct(&recipient.device.kid);
@@ -347,4 +347,52 @@ fn signed_public_prekeys_are_verified_then_one_time_keys_are_consumed_across_res
     );
     assert_ne!(first["pq"]["body"]["id"], second["pq"]["body"]["id"]);
     verify_bundle(&second, &c.account.public_key, 0, NOW).unwrap();
+}
+
+
+#[test]
+fn trusting_a_site_needs_the_features_transport_uses() {
+    let dir = tempdir().unwrap();
+    let mut relay = Relay::open(dir.path(), "sender.example").unwrap();
+    let pq = sealed::generate_keys().unwrap();
+    let key = b64u(&ed25519_dalek::SigningKey::from_bytes(&[9u8; 32]).verifying_key().to_bytes());
+    let site = |features: Value| json!({"host":"other.example","key":key,"pq":{"suite":sealed::SUITE,"kem":pq["kem"]["public"],"sig":pq["sig"]["public"]},"features":features});
+    // A site that lists nothing, or only some of what transport needs, isn't trusted.
+    for features in [json!({}), json!({"cvp.delivery":2,"cvp.sealed-relay":1}), json!({"cvp.delivery":1,"cvp.sealed-relay":1,"cvp.pq-signatures":1})] {
+        let refused = relay.trust_site(ADMIN, ADMIN, &site(features)).unwrap_err();
+        assert_eq!((refused.status, refused.code), (409, "FEATURES_NOT_SHARED"));
+    }
+    // Without a features list at all, the request is malformed.
+    let mut bare = site(json!({}));
+    bare.as_object_mut().unwrap().remove("features");
+    assert_eq!(relay.trust_site(ADMIN, ADMIN, &bare).unwrap_err().code, "BAD_REQUEST");
+    // A newer site is recorded at the versions both share, and unknown features are ignored.
+    let mut newer = relay_features();
+    newer["cvp.delivery"] = json!(9);
+    newer["cvp.something-new"] = json!(1);
+    let trusted = relay.trust_site(ADMIN, ADMIN, &site(newer)).unwrap();
+    assert_eq!(trusted["features"], relay_features());
+}
+
+#[test]
+fn sites_trusted_before_negotiation_get_no_transport_until_trusted_again() {
+    let dir = tempdir().unwrap();
+    let pq = sealed::generate_keys().unwrap();
+    let key = b64u(&ed25519_dalek::SigningKey::from_bytes(&[10u8; 32]).verifying_key().to_bytes());
+    // A database from before negotiation: trusted_sites without a features column.
+    {
+        let db = rusqlite::Connection::open(dir.path().join("secure-net-relay-experimental.sqlite")).unwrap();
+        db.execute_batch("CREATE TABLE trusted_sites(host TEXT PRIMARY KEY, public_key TEXT NOT NULL, relay_kem TEXT NOT NULL, relay_sig TEXT NOT NULL);").unwrap();
+        db.execute(
+            "INSERT INTO trusted_sites VALUES('old.example',?1,?2,?3)",
+            rusqlite::params![key, pq["kem"]["public"].as_str().unwrap(), pq["sig"]["public"].as_str().unwrap()],
+        )
+        .unwrap();
+    }
+    let mut relay = Relay::open(dir.path(), "sender.example").unwrap();
+    let refused = relay.peer_kem("old.example").unwrap_err();
+    assert_eq!((refused.status, refused.code), (409, "FEATURES_NOT_SHARED"));
+    let again = json!({"host":"old.example","key":key,"pq":{"suite":sealed::SUITE,"kem":pq["kem"]["public"],"sig":pq["sig"]["public"]},"features":relay_features()});
+    assert_eq!(relay.trust_site(ADMIN, ADMIN, &again).unwrap()["duplicate"], true);
+    assert!(relay.peer_kem("old.example").is_ok());
 }

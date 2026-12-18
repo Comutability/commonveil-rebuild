@@ -22,6 +22,25 @@ const MAIL_TTL_MS: i64 = 30 * 24 * 60 * 60 * 1000;
 const REPLAY_TTL_MS: i64 = 10 * 60 * 1000;
 const MAX_TRUSTED_SITES: i64 = 100;
 
+/// The Secure Net features this experimental relay really implements (CVP-008), at the versions
+/// the pinned Secure Net core does: actor documents, prekey bundles for sessions, CVP-019
+/// delivery, the sealed relay and hybrid post-quantum request signatures. Advertised on the trial
+/// document, which still says it isn't a conformant production service.
+const RELAY_FEATURES: [&str; 5] = ["cvp.actors", "cvp.sessions", "cvp.delivery", "cvp.sealed-relay", "cvp.pq-signatures"];
+/// What a peer must share before any transport goes to it or is taken from it.
+const TRANSPORT_FEATURES: [(&str, i64); 3] = [("cvp.delivery", 2), ("cvp.sealed-relay", 1), ("cvp.pq-signatures", 1)];
+
+/// This relay's features, as advertised.
+pub fn relay_features() -> Value {
+    let all = secure_net_core::wire::features::features();
+    Value::Object(RELAY_FEATURES.iter().filter_map(|k| all.get(*k).map(|v| (k.to_string(), v.clone()))).collect())
+}
+
+/// Whether a negotiated set has everything transport needs.
+fn transport_shared(common: &Value) -> bool {
+    TRANSPORT_FEATURES.iter().all(|(k, v)| common[*k].as_i64().is_some_and(|have| have >= *v))
+}
+
 #[derive(Debug)]
 pub struct RelayError {
     pub status: u16,
@@ -117,6 +136,16 @@ impl Relay {
              PRIMARY KEY(host,nonce)
            );",
         ))?;
+        // Sites trusted before feature negotiation have no features stored (NULL), and get no
+        // transport until an admin trusts them again with the features their document lists.
+        let has_features: bool = from_db(db.query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('trusted_sites') WHERE name='features'",
+            [],
+            |r| r.get::<_, i64>(0),
+        ))? > 0;
+        if !has_features {
+            from_db(db.execute("ALTER TABLE trusted_sites ADD COLUMN features TEXT", []))?;
+        }
         Ok(Self {
             db,
             host: host.to_owned(),
@@ -249,8 +278,13 @@ impl Relay {
     /// public keys. Unknown and changed sites never receive authorisation.
     pub fn trust_site(&mut self, token: &str, admin: &str, v: &Value) -> RelayResult<Value> {
         self.admin(token, admin)?;
-        if !strict(v, &["host", "key", "pq"]) {
+        if !strict(v, &["host", "key", "pq", "features"]) || !v["features"].is_object() {
             return error(400, "BAD_REQUEST");
+        }
+        // The features both sites have (CVP-008), at the lower version of each.
+        let common = secure_net_core::wire::features::negotiate(&relay_features(), &v["features"]);
+        if !transport_shared(&common) {
+            return error(409, "FEATURES_NOT_SHARED");
         }
         let host = v["host"].as_str().unwrap_or("");
         if host == self.host || wire::norm_host(host).as_deref() != Some(host) {
@@ -290,24 +324,37 @@ impl Relay {
             if a != site_key || b != kem || c != sig {
                 return error(409, "SITE_KEY_CHANGED");
             }
-            return Ok(json!({"trusted":true,"duplicate":true,"host":host}));
+            // Same keys: record what the site supports now (it may have upgraded).
+            from_db(self.db.execute(
+                "UPDATE trusted_sites SET features=?2 WHERE host=?1",
+                params![host, common.to_string()],
+            ))?;
+            return Ok(json!({"trusted":true,"duplicate":true,"host":host,"features":common}));
         }
         from_db(self.db.execute(
-            "INSERT INTO trusted_sites(host,public_key,relay_kem,relay_sig) VALUES(?1,?2,?3,?4)",
-            params![host, site_key, kem, sig],
+            "INSERT INTO trusted_sites(host,public_key,relay_kem,relay_sig,features) VALUES(?1,?2,?3,?4,?5)",
+            params![host, site_key, kem, sig, common.to_string()],
         ))?;
-        Ok(json!({"trusted":true,"host":host,"duplicate":false}))
+        Ok(json!({"trusted":true,"host":host,"duplicate":false,"features":common}))
     }
+    /// A trusted site's keys, for transport. A site whose negotiated features don't cover
+    /// transport (or that was trusted before negotiation, so has none) gets none.
     fn trusted(&self, host: &str) -> RelayResult<Option<(String, String, String)>> {
-        from_db(
+        let row: Option<(String, String, String, Option<String>)> = from_db(
             self.db
                 .query_row(
-                    "SELECT public_key,relay_kem,relay_sig FROM trusted_sites WHERE host=?1",
+                    "SELECT public_key,relay_kem,relay_sig,features FROM trusted_sites WHERE host=?1",
                     params![host],
-                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
                 )
                 .optional(),
-        )
+        )?;
+        let Some((key, kem, sig, features)) = row else { return Ok(None) };
+        let common: Value = features.and_then(|f| serde_json::from_str(&f).ok()).unwrap_or(Value::Null);
+        if !transport_shared(&common) {
+            return error(409, "FEATURES_NOT_SHARED");
+        }
+        Ok(Some((key, kem, sig)))
     }
 }
 
@@ -878,7 +925,7 @@ pub fn public_trial_site(app: &crate::App) -> RelayResult<Value> {
           "deliver":"/cvp/v2/deliver",
           "mailbox":"/cvp/v2/mailbox"
        },
-       "features_advertised":[],
+       "features":relay_features(),
        "manually_pin_peer_keys":true,
        "legacy_commonveil_federation_separate":true
     }))

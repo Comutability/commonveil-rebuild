@@ -58,7 +58,8 @@ fn independent_actor_uses_experimental_http_inbox_outbox_and_survives_restart() 
         assert_eq!(site["protocol"], "secure-net");
         assert_eq!(site["profile"], "experimental-direct-only");
         assert_eq!(site["production_conformance"], false);
-        assert_eq!(site["features_advertised"], json!([]));
+        assert_eq!(site["features"], commonveil_server::secure_net_relay::relay_features());
+        assert_eq!(site["features"]["cvp.sealed-relay"], json!(1));
         let (code, denied) = post(server.1, "POST", "/cvp/v2/relay/admin/actors", "bad", "{}");
         assert_eq!(code, 401, "{denied}");
         let (code, created) = post(
