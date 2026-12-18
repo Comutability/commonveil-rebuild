@@ -129,7 +129,9 @@ Done in October 2026:
   required so no string reaches an HTML sink; the only policies are the call worker's and the service worker's, each
   one fixed URL, and `json-ld`, which wraps only structured data the site makes for search engines), checked by `npm run check:bundle` and by a browser test against a
   production build. `frame-ancestors` can't be set from a meta tag; Base44 sends `X-Frame-Options: DENY`. Subresource
-  Integrity isn't needed: every script is served from the site itself.
+  Integrity isn't needed: every script is served from the site itself. Since December 2026 the self-hosted policy also
+  allows `'wasm-unsafe-eval'`, so the page can compile the client core (WebAssembly built from Secure Net's Rust code,
+  served from the site). It permits compiling WebAssembly only, not JavaScript `eval`; the Base44 policy is unchanged.
 - A security contact: `/.well-known/security.txt` and a private report form at `/security/report` that needs no account.
 - Self-service account deletion, and a staff tool to erase what removed sign-ins left behind.
 - Fixes for every finding of an independent review of the protocol and code (see `REBUILD_REVIEW.md`).
